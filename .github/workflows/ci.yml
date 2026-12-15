@@ -26,7 +26,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Content check
-        run: pnpm content:check
+        # On failure, repeat each output line as an annotation so the reason shows on the run page.
+        run: |
+          set -o pipefail
+          pnpm content:check 2>&1 | tee "$RUNNER_TEMP/content-check.log" || {
+            while IFS= read -r line; do echo "::error title=Content check::$line"; done < "$RUNNER_TEMP/content-check.log"
+            exit 1
+          }
 
       - name: Lint
         run: pnpm lint
