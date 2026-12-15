@@ -1,0 +1,55 @@
+# Release 0: Foundation (weeks 1–4, internal)
+
+Goal: the returns-policy support bot problem runs end to end in the real stack, matching the prototype. No backend, no login; progress kept in memory.
+
+Work in this order. Finish each task's acceptance checks before starting the next.
+
+1. **Monorepo setup**
+   - [x] pnpm workspace with `apps/web`, `packages/sim-engine`, `packages/ui`, `content/`
+   - [x] Next.js (App Router, TypeScript strict, Tailwind), ESLint, Prettier, Vitest, Playwright
+   - [x] GitHub Actions: lint, type-check, test on every push
+   - Done when: `pnpm dev` serves a page and `pnpm test` passes in CI
+     - [x] `pnpm dev` serves the page; lint, format, type-check, unit tests, build and Playwright pass locally
+     - [ ] `pnpm test` passes in CI (needs the GitHub remote and first push)
+
+2. **Design tokens and shell**
+   - Tokens from `CLAUDE.md` as CSS variables, light and dark, mapped in Tailwind
+   - App shell: header with the 4-step progress bar, three-column workspace that stacks below 900px
+   - Done when: contrast checked for both themes; layout correct at 1440, 900 and 390px
+
+3. **Content schema**
+   - `content/components.json` with the catalogue from `docs/SIMULATION_SPEC.md`
+   - `content/problems/returns-policy-bot.json` following the 15-part template
+   - Zod schemas that validate both at build time
+   - Done when: invalid content fails the build with a clear message
+
+4. **Simulation engine** (`packages/sim-engine`)
+   - `analyze()`, `model()`, `trip()` (seeded), `score()`, `hints()`, as specified
+   - Done when: all reference cases in the spec pass as unit tests, with 100% branch coverage of the engine
+
+5. **Design canvas**
+   - React Flow canvas with custom component nodes (icon, name, subtitle, model-size toggle), curved edges with arrows
+   - Palette: click or Enter adds to a free slot; drag drops at the pointer
+   - Connect by dragging from the port, or by keyboard (Enter on source, Enter on target)
+   - Remove by clicking a wire, the node's × button, Delete key, or the Connections list
+   - Undo (60 steps) and Reset
+   - Done when: every action works by mouse, touch and keyboard alone
+
+6. **Run simulation and animation**
+   - Engine runs in a Web Worker; results feed the targets panel (count-up values, bars, Met/Missed badges), the cost breakdown and the run log
+   - Packet animation along edge paths, node reactions, live bar with counters and the response-time chart, as in the spec
+   - Stress tests: spike, outage, injection
+   - Reduced motion: results without animation
+   - Done when: the three reference designs give the spec's numbers on screen
+
+7. **Guidance, hints and review**
+   - Guidance bar with step label; three tiered hints chosen by the missed targets
+   - Submit dialog with notes; review page (score ring, dimension scores, feedback, follow-up question, reference comparison, level progress)
+   - Guided run with the on-screen pointer, as in the prototype
+   - Done when: the guided run ends with a score of 90
+
+8. **Second problem and checks**
+   - Add problem #3 "Why is my AI feature slow?" (L1, Fix) as content only, with no new code
+   - Playwright: solve both problems by mouse and by keyboard only; axe accessibility scan with no serious issues
+   - Deploy to a Vercel preview
+   - Done when: the R0 gate holds (one problem runs end to end) and the preview link works

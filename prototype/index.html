@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI System Design Lab sample</title>
+<meta name="claude:search" content="An interactive sample problem from an AI system design learning site. You read a brief for a returns-policy support bot, add components such as a vector database, semantic cache and model router to a canvas, connect them by mouse or keyboard, run a live simulation with animated requests, latency and cost meters, stress tests and hints, then get a scored design review. Looks like a clean, accessible engineering workspace or system design simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for learners: calm, clear, nothing competing with the canvas
+   IDEA an engineer's design workspace where the diagram runs like a live system
+   PICTURE the canvas: the learner's architecture with questions and answers travelling through it
+   COLOUR 60-30-10: 60 neutral ground and white surfaces, 30 indigo for structure (header, brief, wiring, icons), 10 orange for the one action and live traffic; status colours always paired with icon and text
+   TYPE Inter Tight for headings and figures, Inter for text, body 16px
+   LAYOUT brief left, canvas centre, results right on a laptop; brief, canvas, results stacked below 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f6f3,#13141d);--surface:light-dark(#ffffff,#1c1e2b);--line:light-dark(#dedcd6,#323548);
+--ink:light-dark(#1b1d2e,#eef0f7);--quiet:light-dark(#555869,#adb1c6);
+--head:light-dark(#2d3277,#262a63);--brand:light-dark(#2d3277,#a3a9f2);--on-brand:light-dark(#ffffff,#13141d);--tint:light-dark(#ecedf8,#222547);--wire:light-dark(#7c80b8,#7d83c9);
+--accent:light-dark(#c2410c,#ff8f5e);--on-accent:light-dark(#ffffff,#1d0d05);--accent-tint:light-dark(#fdeee6,#3a2219);
+--good:light-dark(#17774c,#58d3a3);--bad:light-dark(#bf2530,#ff8086);--warn:light-dark(#8f5500,#f5bb52);
+--disp:"Inter Tight",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.015em;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="sr" href="#stage">Skip to the design canvas</a>
+<div class="app">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:10px max(2vw,16px);background:var(--head);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:18px}
+.brand svg{width:26px;height:26px}
+.steps{display:flex;gap:6px;margin:0 0 0 auto;padding:0;list-style:none;flex-wrap:wrap}
+.steps li{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;font-size:14px;opacity:.75}
+.steps li i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px;border:1.5px solid currentColor}
+.steps li.on{opacity:1;background:rgba(255,255,255,.16);font-weight:600}
+.steps li.on i{background:#fff;color:var(--head);border-color:#fff}
+.steps li.done{opacity:1}
+</style>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="9" width="7" height="8" rx="2"/><rect x="17" y="3" width="7" height="8" rx="2"/><rect x="17" y="15" width="7" height="8" rx="2"/><path d="M9 13h4m0 0V7h4m-4 6v6h4"/></svg>AI System Design Lab</div>
+  <ol class="steps" id="steps" aria-label="Progress"><li><i>1</i>Brief</li><li><i>2</i>Design</li><li><i>3</i>Simulate</li><li><i>4</i>Review</li></ol>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;min-height:0}
+.side{overflow-y:auto;padding:22px 20px}
+.brief{background:var(--tint);border-right:1px solid var(--line)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tag{font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--surface);color:var(--quiet);border:1px solid var(--line)}
+.tag.lv{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.brief h1{font-size:25px;color:var(--brand)}
+.brief h2{font-size:15px;margin:20px 0 6px;color:var(--brand)}
+.brief p,.brief li{font-size:15px}
+.brief ul{padding-left:20px;margin:0}
+.brief li{margin-bottom:5px}
+.brief li::marker{color:var(--brand)}
+details{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:28px}
+.note{font-size:13px;color:var(--quiet);margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+</style>
+<main class="grid" id="main">
+<aside class="side brief" aria-labelledby="pt">
+  <h1 id="pt">Returns-policy support bot</h1>
+  <div class="meta"><span class="tag lv">L2 Builder</span><span class="tag">Build</span><span class="tag">About 30 min</span></div>
+  <p>ShopKart, a fashion brand selling online, gets about 5,000 support chats a day, mostly about returns and refunds. A junior engineer shipped a first AI assistant. It is slow, expensive and sometimes invents policies. Fix it.</p>
+  <h2>Requirements</h2>
+  <ul>
+    <li>Answer return and refund questions in chat</li>
+    <li>Every answer must come from the official policy documents</li>
+    <li>Peak load of 12 requests a second (5,000 users a day, about 3 questions each)</li>
+  </ul>
+  <h2>Constraints</h2>
+  <ul>
+    <li>The returns policy changes every month</li>
+    <li>Finance has fixed the budget; it will not grow</li>
+  </ul>
+  <h2>Pass condition</h2>
+  <p style="margin:0">Meet all four targets in the right-hand panel, then submit for review. A score of 70 passes.</p>
+  <details>
+    <summary>How an engineer thinks</summary>
+    <ul style="margin-top:8px">
+      <li>Which questions repeat, and do they need the model every time?</li>
+      <li>Where does the truth live, and how does the model see it?</li>
+      <li>Does every question need the biggest model?</li>
+      <li>What happens on sale day, or when the model provider is down?</li>
+    </ul>
+  </details>
+  <p class="note">Sample problem. Costs, latencies and scores are simulated approximations for teaching.</p>
+</aside>
+
+<style>
+.work{display:flex;flex-direction:column;min-height:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;min-height:44px;font-size:15px;font-weight:500}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.pri:hover{color:var(--on-accent);filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.tools .sp{flex:1}
+.coach{display:flex;gap:14px;align-items:flex-start;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.coach .ci{flex:none;width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--brand);display:grid;place-items:center}
+.coach .ci svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.coach small{display:block;color:var(--quiet);font-size:13px;font-weight:500}
+.coach b{display:block;font-size:16px}
+.coach p{margin:2px 0 0;color:var(--quiet);font-size:15px}
+.coach .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-self:center}
+.stagewrap{position:relative;flex:1;min-height:300px}
+.stage{position:absolute;inset:0;overflow:auto;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--wire) 30%,transparent) 1px,transparent 1px);background-size:24px 24px}
+.board{position:absolute;left:0;top:0;width:960px;height:520px;transform-origin:0 0}
+.board.lock{pointer-events:none}
+#wires{position:absolute;inset:0;width:960px;height:520px;overflow:visible}
+.w{fill:none;stroke:var(--wire);stroke-width:2}
+.w.live{stroke:var(--accent)}
+.hit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer;pointer-events:stroke}
+.hit:hover+.w{stroke:var(--bad);stroke-dasharray:6 4}
+.mk{fill:var(--wire)}.mk.l{fill:var(--accent)}
+.pq{fill:var(--accent)}.pa{fill:var(--surface);stroke:var(--good);stroke-width:3}.pf{fill:var(--bad)}.px{fill:var(--warn)}
+.node{position:absolute;width:160px;height:64px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 8px;cursor:grab;user-select:none;touch-action:none;box-shadow:0 1px 2px rgba(20,20,40,.08);transition:border-color .2s,box-shadow .2s}
+.node:hover{border-color:var(--brand)}
+.node.drag{cursor:grabbing;z-index:3}
+.node.src{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-tint)}
+.node.new{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.node .ic{flex:none;width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--brand);display:grid;place-items:center}
+.node .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.node .tx{display:flex;flex-direction:column;line-height:1.2}
+.node b{font-size:14px;font-weight:600;white-space:nowrap}
+.node small{font-size:13px;color:var(--quiet);white-space:nowrap}
+.node .tier{border:1px solid var(--brand);background:none;border-radius:6px;padding:0 6px;font-size:13px;color:var(--brand);margin-top:2px;align-self:flex-start;white-space:nowrap}
+.node .del{position:absolute;top:-11px;right:-11px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--quiet);font-size:15px;line-height:1;display:none}
+.node:hover .del,.node:focus-within .del{display:block}
+.node .port{position:absolute;right:-9px;top:50%;margin-top:-9px;width:18px;height:18px;border-radius:50%;background:var(--surface);border:2.5px solid var(--brand);cursor:crosshair}
+.node .port:hover{background:var(--brand)}
+.node .st{position:absolute;right:0;bottom:-24px;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;white-space:nowrap}
+.node .st svg{width:14px;height:14px}
+.node.ok{border-color:var(--good)}
+.node.hot{border-color:var(--warn);border-width:2.5px}.node.hot .st{color:var(--warn)}
+.node.down{border-color:var(--bad);border-width:2.5px;border-style:dashed}.node.down .st{color:var(--bad)}
+.node.flash{box-shadow:0 0 0 6px var(--accent-tint)}
+.palette{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.palette>span{flex:none;align-self:center;color:var(--quiet);font-size:14px;margin-right:4px}
+.pal{flex:none;display:flex;align-items:center;gap:8px;border:1.5px dashed var(--wire);background:var(--surface);border-radius:10px;padding:6px 12px;min-height:44px;font-size:14px;font-weight:500;touch-action:none}
+.pal:hover{border-color:var(--brand);border-style:solid;background:var(--tint)}
+.pal svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;filter:drop-shadow(0 8px 14px rgba(20,20,50,.22))}
+.w.draw{transition:stroke-dashoffset .7s ease-out}
+.flow{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:2 12;stroke-linecap:round;opacity:.6;animation:flow .7s linear infinite;pointer-events:none}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.ping{fill:none;stroke:var(--accent);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ping .65s ease-out forwards}
+.ping.g{stroke:var(--good)}.ping.b{stroke:var(--bad)}
+@keyframes ping{from{transform:scale(1);opacity:.6}to{transform:scale(1.16);opacity:0}}
+.fl{font:600 14px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;animation:rise 1.1s ease-out forwards}
+.fl.g{fill:var(--good)}.fl.b{fill:var(--bad)}.fl.n{fill:var(--brand)}.fl.a{fill:var(--accent)}
+@keyframes rise{0%{transform:translateY(4px);opacity:0}15%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+.tr{fill:var(--accent)}
+.node .ic{position:relative}
+.node.busy .ic::after{content:"";position:absolute;inset:-4px;border-radius:12px;border:2.5px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.node.down{animation:shake .45s ease-in-out}
+.node.down .ic{filter:grayscale(1);opacity:.55}
+.node.heat{animation:heat 1s ease-in-out infinite alternate}
+@keyframes heat{from{box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}to{box-shadow:0 0 0 10px color-mix(in srgb,var(--bad) 10%,transparent)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line);font-size:13px;color:var(--quiet)}
+.legend{display:flex;gap:12px;flex-wrap:wrap}
+.legend svg{width:12px;height:12px;vertical-align:-1px;margin-right:5px}
+.hrow{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
+.hrow b{font-family:var(--disp);font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.hrow .f b{color:var(--bad)}.hrow .h b{color:var(--good)}
+.spk{display:flex;align-items:center;gap:8px}
+#spark{display:block;width:160px;height:34px;background:var(--bg);border-radius:6px}
+#spark .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+#spark .tg{stroke:var(--ink);stroke-dasharray:4 4;stroke-width:1;opacity:.6}
+#spark .ar{fill:color-mix(in srgb,var(--accent) 14%,transparent)}
+.cursor{position:fixed;z-index:70;width:26px;height:26px;pointer-events:none;left:0;top:0;transition:opacity .2s}
+.cursor[hidden]{display:none}
+.flashb{animation:press .35s ease-out}
+@keyframes press{50%{transform:scale(.93)}}
+</style>
+<section class="work" aria-label="Design workspace">
+  <div class="tools" role="toolbar" aria-label="Canvas actions">
+    <button class="btn pri" id="run"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Run simulation</button>
+    <button class="btn" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="hintL">Hint (3 left)</span></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn" id="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+    <button class="btn" id="reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+    <span class="sp"></span>
+    <button class="btn" id="demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg><span id="demoL">Watch a guided run</span></button>
+  </div>
+  <div class="coach" id="coach" aria-live="polite"><div class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></div><div><small id="cS"></small><b id="cT"></b><p id="cX"></p></div><div class="act" id="cA"></div></div>
+  <div class="live" id="hud" aria-hidden="true">
+    <div class="legend"><span><svg viewBox="0 0 12 12"><circle class="pq" cx="6" cy="6" r="5"/></svg>Question</span><span><svg viewBox="0 0 12 12"><circle class="pa" cx="6" cy="6" r="4"/></svg>Answer</span><span><svg viewBox="0 0 12 12"><rect class="pf" x="1" y="1" width="10" height="10"/></svg>Failed</span><span><svg viewBox="0 0 12 12"><path class="px" d="M6 0l6 6-6 6-6-6z"/></svg>Attack</span></div>
+    <div class="hrow"><span><b id="hS">0</b> sent</span><span><b id="hA">0</b> answered</span><span class="h"><b id="hC">0</b> cache hits</span><span class="f"><b id="hF">0</b> failed</span></div>
+    <div class="spk"><svg id="spark" viewBox="0 0 160 34" preserveAspectRatio="none"></svg><small>Response time · dashed = 2 s target</small></div>
+  </div>
+  <div class="stagewrap"><div class="stage" id="stage" tabindex="-1" aria-label="Design canvas. Tab to a component, press Enter to start a connection, then Enter on another component to finish. Arrow keys move, Delete removes.">
+    <div id="sizer" style="height:1px"></div>
+    <div class="board" id="board"><svg id="wires" viewBox="0 0 960 520" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0 0L10 5L0 10z"/></marker><marker id="arl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk l" d="M0 0L10 5L0 10z"/></marker></defs><g id="eg"></g><path id="tmp" class="w" stroke-dasharray="6 5" d=""/><g id="fx"></g><g id="pk"></g></svg><div id="nodes"></div></div>
+  </div>
+  <svg class="cursor" id="cur" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#1b1d2e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <div class="palette" id="palette" aria-label="Components to add"><span>Add a component</span></div>
+</section>
+
+<style>
+.res{background:var(--surface);border-left:1px solid var(--line)}
+.res h2{font-size:18px;margin-bottom:6px}
+.res h3{font-size:16px;margin-bottom:8px}
+.t{padding:12px 0;border-bottom:1px solid var(--line)}
+.t .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.t .lab{font-size:15px;font-weight:500}
+.t .val{font-family:var(--disp);font-weight:700;font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--quiet)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--bg);color:var(--quiet);white-space:nowrap}
+.badge svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.badge.ok{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.badge.no{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--bg);margin-top:8px;border:1px solid var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--wire);transition:width .8s}
+.bar i.ok{background:var(--good)}.bar i.no{background:var(--bad)}
+.bar em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.blk{margin-top:22px}
+.chaos{display:grid;gap:8px}
+.chaos .btn{justify-content:space-between;text-align:left;width:100%}
+.chaos .btn em{font-style:normal;font-size:13px;color:var(--quiet);white-space:nowrap}
+.chaos .btn em.ok{color:var(--good)}.chaos .btn em.no{color:var(--bad)}
+.kv div{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:4px 0}
+.kv div b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.conns{list-style:none;margin:0;padding:0}
+.conns li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.conns button{border:0;background:none;color:var(--bad);font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{display:flex;gap:8px;padding:5px 0}
+.log li svg{flex:none;width:16px;height:16px;margin-top:3px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke:var(--wire)}
+.log li.ok svg{stroke:var(--good)}.log li.no svg{stroke:var(--bad)}
+#submit{width:100%;margin-top:16px;justify-content:center}
+.hintsub{font-size:14px;color:var(--quiet);margin:0 0 4px}
+</style>
+<aside class="side res" aria-label="Results">
+  <h2>Targets</h2>
+  <p class="hintsub">Run the simulation to measure your design.</p>
+  <div id="tg" aria-live="polite"></div>
+  <button class="btn pri" id="submit" disabled>Submit for review</button>
+  <div class="blk"><h3>Stress tests</h3><div class="chaos" id="chaos">
+    <button class="btn" data-c="spike">Sale-day spike ×10 <em>Not run</em></button>
+    <button class="btn" data-c="outage">LLM provider outage <em>Not run</em></button>
+    <button class="btn" data-c="inject">Prompt-injection attack <em>Not run</em></button>
+  </div></div>
+  <div class="blk kv" id="money"></div>
+  <div class="blk"><h3>Connections</h3><ul class="conns" id="conns"></ul></div>
+  <div class="blk"><h3>Run log</h3><ul class="log" id="log"></ul></div>
+</aside>
+</main>
+
+<style>
+.review{display:none;overflow-y:auto;background:var(--bg)}
+.app.rv .grid{display:none}
+.app.rv .review{display:block}
+.rwrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,16px)}
+.rhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+.ring{width:140px;height:140px}
+.ring .trk{stroke:var(--bg)}.ring .arc.ok{stroke:var(--good)}.ring .arc.no{stroke:var(--bad)}
+.ring text{font-family:var(--disp);font-weight:700;fill:var(--ink)}
+.ring .sub{font-family:Inter,sans-serif;font-weight:500;fill:var(--quiet)}
+.rhead h2{font-size:clamp(26px,3.2vw,38px);color:var(--brand)}
+.rhead p{color:var(--quiet);margin:8px 0 0;max-width:62ch}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h3{font-size:18px;margin-bottom:12px;color:var(--brand)}
+.dim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0}
+.dim span{font-size:15px}.dim b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.dim .bar{grid-column:1/-1;margin-top:0}
+.fb h4{display:flex;align-items:center;gap:6px;margin:16px 0 6px;font-size:15px}
+.fb h4 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fb h4.g{color:var(--good)}.fb h4.b{color:var(--bad)}.fb h4.s{color:var(--brand)}
+.fb ul{margin:0;padding-left:20px;font-size:15px}.fb li{margin-bottom:6px}
+.q{margin-top:16px;padding:14px;border-radius:10px;background:var(--tint)}
+.q p{margin:0 0 10px}
+textarea{width:100%;min-height:90px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:16px/1.45 Inter,sans-serif;padding:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--quiet);font-weight:500;font-size:14px}
+td.y{color:var(--good);font-weight:500}td.n{color:var(--bad);font-weight:500}
+.ract{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.modal{position:fixed;inset:0;background:rgba(15,16,30,.55);display:none;place-items:center;z-index:60;padding:16px}
+.modal.on{display:grid}
+.modal .card{max-width:540px;width:100%}
+.modal p{color:var(--quiet);font-size:15px;margin:0 0 10px}
+</style>
+<section class="review" id="review" aria-label="Design review"><div class="rwrap" id="rv"></div></section>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="card">
+  <h3 id="mT">Submit for review</h3>
+  <p>The reviewer reads your design, its simulation results and your notes. Explain your main trade-off in a few sentences.</p>
+  <label class="sr" for="notes">Your design notes</label>
+  <textarea id="notes" placeholder="For example: I added a semantic cache because most questions repeat..."></textarea>
+  <div class="ract"><button class="btn pri" id="send">Send to reviewer</button><button class="btn" id="cancel">Keep designing</button></div>
+</div></div>
+
+<style>
+@media (max-width:1180px){.grid{grid-template-columns:270px minmax(0,1fr) 290px}}
+@media (max-width:900px){
+  html,body{height:auto}.app{height:auto;display:block}
+  .grid{display:flex;flex-direction:column}
+  .brief{border-right:0;border-bottom:1px solid var(--line)}
+  .res{border-left:0;border-top:1px solid var(--line)}
+  .stagewrap{flex:none;min-height:0}.stage{position:relative;inset:auto}.hrow{margin-left:0}
+  .rgrid,.rhead{grid-template-columns:minmax(0,1fr)}
+  .steps{margin-left:0}
+  .coach{flex-wrap:wrap}.coach .ci{display:none}.coach .act{margin-left:0}
+  .sep{display:none}
+}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ICON={
+client:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>',
+app:'<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/>',
+lb:'<circle cx="12" cy="5" r="2"/><path d="M12 7v5M5 19v-4h14v4M12 12v3"/>',
+cache:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+vector:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="12" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
+router:'<path d="M3 12h6M9 12c4 0 4-6 9-6M9 12c4 0 4 6 9 6"/><path d="M16 4l3 2-3 2M16 16l3 2-3 2"/>',
+llm:'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',
+guard:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+mon:'<path d="M3 12h4l2-6 4 12 2-6h6"/>'};
+const OKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',NOI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',DOTI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8"/></svg>';
+const WARNI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>';
+const T={client:['Users','5,000 a day'],app:['App server','FastAPI'],lb:['Load balancer','Autoscale 1 to 8'],cache:['Semantic cache','Repeat questions'],vector:['Vector DB','Policy documents'],router:['Model router','Easy to small'],llm:['LLM',''],guard:['Guardrail','Input filter'],mon:['Monitoring','Traces and cost']};
+const COST={app:1500,lb:1000,cache:2000,vector:4000,router:500,guard:1500,mon:1000};
+const SLOT={lb:[105,80],app:[200,90],cache:[390,350],vector:[200,410],router:[580,350],guard:[390,80],mon:[580,430],large:[790,140],small:[790,330]};
+const PAL=[['lb','Load balancer'],['cache','Semantic cache'],['vector','Vector DB'],['router','Model router'],['llm-small','LLM (small)'],['llm-large','LLM (large)'],['guard','Guardrail'],['mon','Monitoring'],['app','App server']];
+const NW=160,NH=64,BW=960,BH=520;
+const inr=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S,uid=10,hist=[],scale=1,busy=false,demoOn=false,abortDemo=false;
+const fresh=()=>({nodes:[{id:'c',type:'client',x:10,y:230},{id:'a',type:'app',x:200,y:230},{id:'l1',type:'llm',tier:'large',x:790,y:230}],edges:[['c','a'],['a','l1']],step:'brief',hints:0,given:[],pass:false,chaos:{},notes:'',solved:3});
+S=fresh();
+
+/* ---------- rendering ---------- */
+const board=$('#board'),stage=$('#stage'),nodesEl=$('#nodes'),eg=$('#eg'),pk=$('#pk'),tmp=$('#tmp');
+const label=n=>n.type==='llm'?(n.tier==='large'?'LLM, large model':'LLM, small model'):T[n.type][0];
+function nodeHTML(n){
+  const [nm,sub]=T[n.type];
+  const subH=n.type==='llm'?`<button class="tier" aria-label="Model size: ${n.tier}. Switch">${n.tier==='large'?'Large model':'Small model'}</button>`:`<small>${sub}</small>`;
+  return `<div class="node" data-id="${n.id}" tabindex="0" role="group" aria-label="${label(n)}" style="left:${n.x}px;top:${n.y}px"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[n.type]}</svg></span><span class="tx"><b>${nm}</b>${subH}</span>${n.type==='client'?'':`<button class="del" aria-label="Remove ${label(n)}">×</button>`}<span class="port" title="Drag to another component to connect" aria-hidden="true"></span><span class="st"></span></div>`;
+}
+function render(){nodesEl.innerHTML=S.nodes.map(nodeHTML).join('');wires();steps();conns()}
+const ctr=n=>[n.x+NW/2,n.y+NH/2];
+function clip(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const k=Math.min(Math.abs((NW/2+5)/(dx||1e-6)),Math.abs((NH/2+5)/(dy||1e-6)));return [a[0]+dx*k,a[1]+dy*k]}
+const byId=id=>S.nodes.find(n=>n.id===id);
+function curve(A,B){
+  const ca=ctr(A),cb=ctr(B),dx=cb[0]-ca[0],dy=cb[1]-ca[1],f=v=>v.toFixed(1);let p,q,c1,c2;
+  if(Math.abs(dx)>=Math.abs(dy)*.8){const sx=Math.sign(dx)||1;p=[ca[0]+sx*(NW/2+2),ca[1]];q=[cb[0]-sx*(NW/2+7),cb[1]];const h=Math.max(30,Math.abs(q[0]-p[0])*.5);c1=[p[0]+sx*h,p[1]];c2=[q[0]-sx*h,q[1]]}
+  else{const sy=Math.sign(dy)||1;p=[ca[0],ca[1]+sy*(NH/2+2)];q=[cb[0],cb[1]-sy*(NH/2+7)];const h=Math.max(24,Math.abs(q[1]-p[1])*.5);c1=[p[0],p[1]+sy*h];c2=[q[0],q[1]-sy*h]}
+  return `M${f(p[0])} ${f(p[1])}C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(q[0])} ${f(q[1])}`;
+}
+let wireEl=new Map(),drawKey=null,liveSet=null;
+function wires(live){
+  if(live!==undefined)liveSet=live;
+  eg.innerHTML=S.edges.map(([a,b],i)=>{const A=byId(a),Bn=byId(b);if(!A||!Bn)return'';const on=liveSet&&liveSet.has(a)&&liveSet.has(b);const d=curve(A,Bn);return `<path class="hit" data-i="${i}" d="${d}"><title>Click to remove this connection</title></path><path class="w${on?' live':''}" data-k="${a}>${b}" d="${d}" marker-end="url(#${on?'arl':'ar'})"/>${on&&busy?`<path class="flow" d="${d}"/>`:''}`}).join('');
+  wireEl=new Map([...eg.querySelectorAll('.w')].map(e=>[e.dataset.k,e]));
+  if(drawKey&&!reduce){const e=wireEl.get(drawKey);if(e){const L=e.getTotalLength();e.style.strokeDasharray=L;e.style.strokeDashoffset=L;e.getBoundingClientRect();e.classList.add('draw');e.style.strokeDashoffset=0;setTimeout(()=>{e.style.strokeDasharray='';e.classList.remove('draw')},750)}}
+  drawKey=null;
+}
+function conns(){
+  $('#conns').innerHTML=S.edges.map(([a,b],i)=>`<li><span>${label(byId(a))} → ${label(byId(b))}</span><button data-i="${i}" aria-label="Remove connection from ${label(byId(a))} to ${label(byId(b))}">Remove</button></li>`).join('')||'<li>No connections yet</li>';
+}
+$('#conns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const [a,c]=S.edges[+b.dataset.i];delEdge(a,c);coach('Connection removed','Use Undo if that was a mistake.')});
+function steps(){const order=['brief','design','simulate','review'],k=order.indexOf(S.step);document.querySelectorAll('#steps li').forEach((s,i)=>{s.className=i===k?'on':i<k?'done':'';s.querySelector('i').innerHTML=i<k?'✓':String(i+1);if(i===k)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current')})}
+function fit(){
+  const W=stage.clientWidth,mob=innerWidth<=900;
+  const fitS=mob?W/BW:Math.min(W/BW,(stage.clientHeight-52)/BH,1.2);
+  scale=Math.max(mob?.75:.8,fitS);
+  const bw=BW*scale,bh=BH*scale;
+  if(mob)stage.style.height=(bh+60)+'px';else stage.style.height='';
+  $('#sizer').style.width=bw+'px';$('#sizer').style.height=(bh+52)+'px';
+  const ox=Math.max(0,(W-bw)/2),oy=mob?8:Math.max(8,(stage.clientHeight-52-bh)/2);
+  board.style.transform=`translate(${ox}px,${oy}px) scale(${scale})`;
+}
+const ro=new ResizeObserver(fit);ro.observe(stage);
+
+/* ---------- editing ---------- */
+const snap=()=>{hist.push(JSON.stringify({n:S.nodes,e:S.edges}));if(hist.length>60)hist.shift()};
+function changed(focusId){liveSet=null;S.pass=false;$('#submit').disabled=true;if(S.step==='brief')S.step='design';clearStates();render();if(focusId)nodesEl.querySelector(`[data-id="${focusId}"]`)?.focus()}
+function slotFor(type,tier){let [x,y]=SLOT[type==='llm'?tier:type]||[390,410];while(S.nodes.some(n=>Math.abs(n.x-x)<40&&Math.abs(n.y-y)<40))y=(y+70)%440;return [x,y]}
+function addNode(type,tier,x,y){
+  snap();if(x==null)[x,y]=slotFor(type,tier);
+  const n={id:'n'+(uid++),type,x:Math.max(0,Math.min(BW-NW,x)),y:Math.max(0,Math.min(BH-NH,y))};if(type==='llm')n.tier=tier||'large';
+  S.nodes.push(n);changed();nodesEl.querySelector(`[data-id="${n.id}"]`)?.classList.add('new');return n.id;
+}
+function addEdge(a,b){if(a===b||S.edges.some(e=>e[0]===a&&e[1]===b)||byId(b).type==='client')return false;snap();S.edges.push([a,b]);drawKey=a+'>'+b;changed();return true}
+function delEdge(a,b){snap();S.edges=S.edges.filter(e=>!(e[0]===a&&e[1]===b));changed()}
+function delNode(id){snap();S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter(e=>e[0]!==id&&e[1]!==id);changed()}
+const pt=e=>{const r=board.getBoundingClientRect();return [(e.clientX-r.left)/scale,(e.clientY-r.top)/scale]};
+let drag=null,link=null;
+function startLink(id){link=id;nodesEl.querySelector(`[data-id="${id}"]`)?.classList.add('src');coach('Choose where requests go next',`Connecting from ${label(byId(id))}. Click or press Enter on the target component. Press Escape to cancel.`)}
+function endLink(id){const from=link;link=null;tmp.setAttribute('d','');if(id&&id!==from&&addEdge(from,id))coach('Connected',`${label(byId(from))} now sends requests to ${label(byId(id))}.`,[],from);else{clearSrc()}}
+const clearSrc=()=>nodesEl.querySelectorAll('.src').forEach(n=>n.classList.remove('src'));
+board.addEventListener('pointerdown',e=>{
+  if(busy)return;
+  const nd=e.target.closest('.node');
+  if(e.target.closest('.del')){delNode(nd.dataset.id);coach('Component removed','Use Undo if that was a mistake.');return}
+  if(e.target.closest('.tier')){snap();const n=byId(nd.dataset.id);n.tier=n.tier==='large'?'small':'large';changed(n.id);return}
+  const h=e.target.closest('.hit');
+  if(h){const [a,b]=S.edges[+h.dataset.i];delEdge(a,b);coach('Connection removed','Use Undo if that was a mistake.');return}
+  if(link&&nd){endLink(nd.dataset.id);return}
+  if(e.target.closest('.port')){startLink(nd.dataset.id);e.preventDefault();return}
+  if(nd){const n=byId(nd.dataset.id),[px,py]=pt(e);snap();drag={n,dx:px-n.x,dy:py-n.y,el:nd,moved:false};nd.classList.add('drag');nd.setPointerCapture(e.pointerId)}
+});
+addEventListener('pointermove',e=>{
+  if(drag){const [px,py]=pt(e);drag.n.x=Math.max(0,Math.min(BW-NW,px-drag.dx));drag.n.y=Math.max(0,Math.min(BH-NH,py-drag.dy));drag.el.style.left=drag.n.x+'px';drag.el.style.top=drag.n.y+'px';drag.moved=true;wires()}
+  if(link&&e.pointerType!=='touch'){const A=byId(link);if(!A)return;const c=ctr(A),[px,py]=pt(e);tmp.setAttribute('d',`M${c[0]+NW/2} ${c[1]}L${px} ${py}`)}
+});
+addEventListener('pointerup',e=>{
+  if(drag){drag.el.classList.remove('drag');if(!drag.moved)hist.pop();drag=null}
+  if(link){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node');if(t&&t.dataset.id!==link)endLink(t.dataset.id)}
+});
+nodesEl.addEventListener('keydown',e=>{
+  const nd=e.target.closest('.node');if(!nd||busy||e.target!==nd)return;const n=byId(nd.dataset.id);
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();link?endLink(n.id):startLink(n.id);return}
+  if((e.key==='Delete'||e.key==='Backspace')&&n.type!=='client'){e.preventDefault();delNode(n.id);coach('Component removed','Use Undo if that was a mistake.');return}
+  const mv={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+  if(mv){e.preventDefault();n.x=Math.max(0,Math.min(BW-NW,n.x+mv[0]));n.y=Math.max(0,Math.min(BH-NH,n.y+mv[1]));nd.style.left=n.x+'px';nd.style.top=n.y+'px';wires()}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&link){link=null;tmp.setAttribute('d','');clearSrc();coach('Connection cancelled','')}if(e.key==='Escape'&&$('#modal').classList.contains('on'))$('#modal').classList.remove('on')});
+$('#palette').insertAdjacentHTML('beforeend',PAL.map(([k,l])=>{const t=k.split('-')[0];return `<button class="pal" data-k="${k}" aria-label="Add ${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>${l}</button>`}).join(''));
+const added=id=>coach('Component added',`Now connect it: drag from the round port on a component's right edge to another component, or focus a component and press Enter. Requests flow in the arrow's direction.`,[],id);
+let pd=null;
+$('#palette').addEventListener('pointerdown',e=>{const b=e.target.closest('.pal');if(!b||busy)return;e.preventDefault();pd={k:b.dataset.k,x:e.clientX,y:e.clientY,g:null}});
+$('#palette').addEventListener('keydown',e=>{const b=e.target.closest('.pal');if(!b||busy||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const [t,tier]=b.dataset.k.split('-');const id=addNode(t,tier);added();nodesEl.querySelector(`[data-id="${id}"]`)?.focus()});
+addEventListener('pointermove',e=>{if(!pd)return;if(!pd.g&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>6){const t=pd.k.split('-');pd.g=document.createElement('div');pd.g.className='ghost';pd.g.innerHTML=nodeHTML({id:'g',type:t[0],tier:t[1]||'large',x:0,y:0});document.body.append(pd.g)}if(pd.g){pd.g.style.left=(e.clientX-80)+'px';pd.g.style.top=(e.clientY-32)+'px'}});
+addEventListener('pointerup',e=>{if(!pd)return;const [t,tier]=pd.k.split('-'),r=stage.getBoundingClientRect();
+  if(pd.g){pd.g.remove();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){const [x,y]=pt(e);addNode(t,tier,x-NW/2,y-NH/2);added()}}
+  else{addNode(t,tier);added()}
+  pd=null});
+$('#undo').onclick=()=>{if(busy||!hist.length)return;const h=JSON.parse(hist.pop());S.nodes=h.n;S.edges=h.e;S.pass=false;$('#submit').disabled=true;clearStates();render();coach('Undone','The last change was reversed.')};
+$('#reset').onclick=()=>{if(busy)return;const solved=S.solved;S=fresh();S.solved=solved;S.step='design';hist=[];render();resetPanel();coach('Back to the starting design','This is what the junior engineer shipped. Press Run simulation to see how it performs.')};
+
+/* ---------- analysis and simulation model ---------- */
+function analyze(){
+  const N=Object.fromEntries(S.nodes.map(n=>[n.id,n])),out={},inn={};
+  S.nodes.forEach(n=>{out[n.id]=[];inn[n.id]=[]});
+  S.edges.forEach(([a,b])=>{if(N[a]&&N[b]){out[a].push(b);inn[b].push(a)}});
+  const bfs=(st,adj)=>{const seen=new Set(st),q=[...st];while(q.length){const x=q.shift();for(const y of adj[x])if(!seen.has(y)){seen.add(y);q.push(y)}}return seen};
+  const R=bfs(['c'],out),back=bfs(S.nodes.filter(n=>n.type==='llm').map(n=>n.id),inn);
+  const onPath=new Set([...R].filter(x=>back.has(x)));
+  const on=t=>S.nodes.filter(n=>n.type===t&&onPath.has(n.id));
+  const r={N,out,inn,onPath,ok:true};
+  if(!on('llm').length){r.ok=false;r.msg='Requests never reach a model. Connect a path from Users to an LLM.';return r}
+  if(!on('app').length){r.ok=false;r.msg='Users reach the model with no app server in between, so API keys and prompts would sit in the browser. Route requests through the App server.';return r}
+  r.cache=on('cache').length>0;
+  const rt=on('router')[0];const rtiers=rt?out[rt.id].filter(id=>N[id].type==='llm').map(id=>N[id].tier):[];
+  r.routerActive=!!rt&&rtiers.includes('small')&&rtiers.includes('large');
+  const tiers=on('llm').map(n=>n.tier);
+  r.model=r.routerActive?'mix':tiers.includes('large')?'large':'small';
+  const nb=id=>[...out[id],...inn[id]];
+  const vec=S.nodes.find(n=>n.type==='vector'&&nb(n.id).some(x=>onPath.has(x)&&N[x].type!=='client'));
+  r.rag=!!vec;r.vec=vec&&vec.id;
+  r.guard=on('guard').length>0;r.lb=on('lb').length>0;
+  r.mon=S.nodes.some(n=>n.type==='mon'&&nb(n.id).some(x=>onPath.has(x)));
+  return r;
+}
+function model(an,scn){
+  const split=an.model==='mix'?{s:.7,l:.3}:an.model==='large'?{s:0,l:1}:{s:1,l:0};
+  const sp=scn==='outage'&&an.routerActive?{s:1,l:0}:split;
+  const frac=an.cache?.65:1;
+  const llm=450000*frac*(split.s*0.03+split.l*0.25)*(an.rag?1.2:1);
+  const infra=S.nodes.reduce((t,n)=>t+(COST[n.type]||0),0);
+  const load=12*(scn==='spike'?10:1),cap=25*(an.lb?8:1),rho=load/cap,q=rho<.95?1/(1-rho):20;
+  const miss=sp.s*1100+sp.l*3600+(an.rag?150:0)+(an.routerActive?10:0);
+  const avg=60*q+(an.lb?5:0)+(an.guard?80:0)+(an.cache?15+.65*miss:miss);
+  let err=.002;if(rho>1)err=1-1/rho;
+  if(scn==='outage'&&!an.routerActive)err=Math.max(err,an.cache?.65:1);
+  return {avg,cost:llm+infra,llm,infra,err,hall:an.rag?'Low':'High',rho,split:sp};
+}
+const TG=[
+ {k:'avg',l:'Average response',t:'Target: 2.0 s or less',f:v=>(v/1000).toFixed(1)+' s',ok:v=>v<=2000,p:v=>v/4500,m:2000/4500},
+ {k:'cost',l:'Monthly cost',t:'Target: ₹50,000 or less',f:inr,ok:v=>v<=50000,p:v=>v/130000,m:50000/130000},
+ {k:'hall',l:'Hallucination risk',t:'Target: Low',f:v=>v,ok:v=>v==='Low',p:v=>v==='Low'?.2:.9,m:.35},
+ {k:'err',l:'Errors',t:'Target: under 1%',f:v=>(v*100).toFixed(1)+'%',ok:v=>v<.01,p:v=>Math.min(1,v*8+.02),m:.1}];
+function resetPanel(){
+  $('#tg').innerHTML=TG.map(g=>`<div class="t" id="t-${g.k}"><div class="row"><span class="lab">${g.l}</span><span class="val">–</span></div><div class="bar" aria-hidden="true"><i style="width:0"></i><em style="left:${g.m*100}%"></em></div><div class="row2"><span>${g.t}</span><span class="badge">${DOTI}Not run</span></div></div>`).join('');
+  prevM={};H={s:0,a:0,c:0,f:0,lat:[]};hud();$('#money').innerHTML='';setLog([['','Press Run simulation to test the design.']]);
+  document.querySelectorAll('#chaos em').forEach(x=>{x.textContent='Not run';x.className=''});S.chaos={};
+}
+let prevM={};
+function tween(el,from,to,f){if(reduce||typeof to!=='number'){el.textContent=f(to);return}const t0=performance.now(),a=typeof from==='number'?from:0;const st=()=>{const k=Math.min(1,(performance.now()-t0)/900),e=1-Math.pow(1-k,3);el.textContent=f(a+(to-a)*e);if(k<1)requestAnimationFrame(st)};st()}
+function showMetrics(m){
+  TG.forEach(g=>{const el=$('#t-'+g.k),v=m[g.k],ok=g.ok(v);tween(el.querySelector('.val'),prevM[g.k],v,g.f);prevM[g.k]=v;const i=el.querySelector('.bar i');i.style.width=Math.min(100,g.p(v)*100)+'%';i.className=ok?'ok':'no';const b=el.querySelector('.badge');b.innerHTML=(ok?OKI+'Met':NOI+'Missed');b.className='badge '+(ok?'ok':'no')});
+  $('#money').innerHTML=`<h3>Where the money goes</h3><div><span>LLM calls</span><b>${inr(m.llm)}</b></div><div><span>Servers and services</span><b>${inr(m.infra)}</b></div>`;
+}
+function logLines(an,m){
+  const L=[];
+  if(an.cache)L.push(['ok','Semantic cache answered 35% of questions without calling the model']);
+  if(an.routerActive)L.push(['ok','Model router sent 70% of questions to the small model']);
+  else if(an.model==='large')L.push(['no',`Every question went to the large model: ${inr(m.llm)} a month in LLM calls`]);
+  else L.push(['no','Only a small model: cheap, but weaker on complex refund cases']);
+  L.push(an.rag?['ok','Retrieval added policy text to every prompt (+150 ms, +20% tokens)']:['no','The model never saw the policy documents, so it guessed answers']);
+  L.push([m.rho>.85?'no':'ok',`App server at ${Math.round(Math.min(m.rho,9.99)*100)}% of capacity`]);
+  if(an.guard)L.push(['ok','Guardrail checked every message (+80 ms)']);
+  return L;
+}
+function setLog(L){$('#log').innerHTML=L.map(([c,t])=>`<li class="${c}">${c==='ok'?OKI:c==='no'?NOI:DOTI}<span>${esc(t)}</span></li>`).join('')}
+function clearStates(){nodesEl.querySelectorAll('.node').forEach(n=>{n.classList.remove('ok','hot','down','flash','heat','busy');n.querySelector('.st').innerHTML=''})}
+function markStates(an,m,scn){
+  clearStates();
+  S.nodes.forEach(n=>{const el=nodesEl.querySelector(`[data-id="${n.id}"]`);if(!el)return;const st=el.querySelector('.st');
+    if(n.type==='app'&&an.onPath.has(n.id)){const c=m.rho>1?'down':m.rho>.85?'hot':'ok';el.classList.add(c);if(c==='down')el.classList.add('heat');st.innerHTML=(c==='ok'?'':WARNI)+Math.round(Math.min(m.rho,9.99)*100)+'% load'+(c==='down'?', overloaded':'')}
+    else if(n.type==='llm'&&an.onPath.has(n.id)){const down=scn==='outage'&&(n.tier==='large'||!an.routerActive);el.classList.add(down?'down':'ok');if(down)st.innerHTML=WARNI+'Provider down'}
+    else if(an.onPath.has(n.id)||(n.id===an.vec))el.classList.add('ok')});
+}
+
+/* ---------- packet animation ---------- */
+function trip(an,scn){
+  const path=['c'],main=['c'];let cur='c',end='ok',stop=0;const evil=scn==='inject'&&Math.random()<.3;
+  while(stop++<14){
+    const n=byId(cur);if(n.type==='llm')break;
+    if(n.type==='app'){if(an.rag)path.push(an.vec,cur);const m=model(an,scn);if(m.rho>1&&Math.random()<1-1/m.rho){end='fail';break}}
+    if(n.type==='guard'&&evil){end='block';break}
+    if(n.type==='cache'&&Math.random()<.35){end='hit';break}
+    const nx=an.out[cur].filter(id=>an.onPath.has(id));if(!nx.length)break;
+    let pick=nx[0];
+    if(n.type==='router'&&an.routerActive){const want=scn==='outage'||Math.random()<.7?'small':'large';pick=nx.find(id=>byId(id).type==='llm'&&byId(id).tier===want)||pick}
+    path.push(pick);main.push(pick);cur=pick;
+  }
+  const last=byId(cur);
+  if(last.type==='llm'&&scn==='outage'&&!an.routerActive)end='fail';
+  if(last.type==='llm'&&evil)end='leak';
+  return {path,main,end,tier:last.tier,evil};
+}
+let packets=[],raf=0,busyN={},H={s:0,a:0,c:0,f:0,lat:[]};
+const fxG=$('#fx'),SVGNS='http://www.w3.org/2000/svg';
+let lastPing={};
+function ping(id,cls=''){if(reduce)return;const nw=performance.now();if(!cls&&nw-(lastPing[id]||0)<380)return;lastPing[id]=nw;const n=byId(id);if(!n)return;const r=document.createElementNS(SVGNS,'rect');r.setAttribute('x',n.x);r.setAttribute('y',n.y);r.setAttribute('width',NW);r.setAttribute('height',NH);r.setAttribute('rx',12);r.setAttribute('class','ping '+cls);fxG.append(r);r.addEventListener('animationend',()=>r.remove())}
+let lastFloat={};
+function floatTxt(id,txt,cls){if(reduce)return;const now=performance.now();if(now-(lastFloat[id+txt]||0)<700)return;lastFloat[id+txt]=now;const n=byId(id);if(!n)return;const t=document.createElementNS(SVGNS,'text');t.setAttribute('x',n.x+NW/2);t.setAttribute('y',n.y-8);t.setAttribute('text-anchor','middle');t.setAttribute('class','fl '+cls);t.textContent=txt;fxG.append(t);t.addEventListener('animationend',()=>t.remove())}
+function setBusy(id,d){busyN[id]=(busyN[id]||0)+d;nodesEl.querySelector(`[data-id="${id}"]`)?.classList.toggle('busy',busyN[id]>0)}
+function hud(){$('#hS').textContent=H.s;$('#hA').textContent=H.a;$('#hC').textContent=H.c;$('#hF').textContent=H.f;
+  const L=H.lat.slice(-40),W=160,Ht=34,mx=5,X=i=>L.length<2?0:i/(39)*W,Y=v=>Ht-3-Math.min(v,mx)/mx*(Ht-6);
+  const pts=L.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  $('#spark').innerHTML=`<line class="tg" x1="0" x2="${W}" y1="${Y(2)}" y2="${Y(2)}"/>${L.length>1?`<polygon class="ar" points="0,${Ht} ${pts} ${X(L.length-1).toFixed(1)},${Ht}"/><polyline class="ln" points="${pts}"/>`:''}`}
+function seg(a,b){let e=wireEl.get(a+'>'+b),dir=1;if(!e){e=wireEl.get(b+'>'+a);dir=-1}if(!e)return null;return {e,dir,L:e.getTotalLength()}}
+function spawn(an,scn,m){
+  const t=trip(an,scn),sp=.42;let tt=performance.now();const steps=[],ev=[];
+  H.s++;
+  const go=(seq,ph)=>{for(let i=1;i<seq.length;i++){const g=seg(seq[i-1],seq[i]);if(!g)continue;const d=g.L/sp;steps.push({k:'mv',...g,t0:tt,t1:tt+d,ph});tt+=d;ev.push({t:tt,id:seq[i],ph});if(seq[i]===an.vec&&ph==='q'){steps.push({k:'st',t0:tt,t1:tt+160});tt+=160}}};
+  go(t.path,t.evil?'x':'q');
+  const end=t.path.at(-1);
+  if(t.end==='ok'||t.end==='leak'){const dw=t.tier==='large'?850:320;ev.push({t:tt,id:end,busy:1});steps.push({k:'st',t0:tt,t1:tt+dw});tt+=dw;ev.push({t:tt,id:end,busy:-1})}
+  if(t.end==='hit'){ev.push({t:tt,id:end,fx:'hit'});steps.push({k:'st',t0:tt,t1:tt+140});tt+=140}
+  if(t.end==='fail'||t.end==='block'){const last=steps.filter(s=>s.k==='mv').at(-1);const pt=last?last.e.getPointAtLength(last.dir>0?last.L:0):{x:0,y:0};ev.push({t:tt,id:end,fx:t.end});steps.push({k:'die',x:pt.x,y:pt.y,t0:tt,t1:tt+500});tt+=500}
+  if(t.end==='ok'||t.end==='hit'||t.end==='leak'){if(t.end==='leak')ev.push({t:tt,id:end,fx:'leak'});go(t.main.slice().reverse(),t.end==='leak'?'l':'a');
+    const base=(60*(m.rho<.95?1/(1-m.rho):20)+(an.guard?80:0))/1000;const lat=t.end==='hit'?base+.03+Math.random()*.08:base+(an.rag?.15:0)+(t.tier==='large'?3.1+Math.random()*1:.85+Math.random()*.45);
+    ev.push({t:tt,id:'c',fx:'ans',lat,hit:t.end==='hit'})}
+  packets.push({steps,ev,ei:0,fin:tt});
+}
+function fire(e){
+  if(e.busy){setBusy(e.id,e.busy);return}
+  if(e.fx==='hit'){H.c++;ping(e.id,'g');floatTxt(e.id,'Cache hit','g');return}
+  if(e.fx==='block'){ping(e.id,'b');floatTxt(e.id,'Blocked','g');return}
+  if(e.fx==='fail'){H.f++;ping(e.id,'b');floatTxt(e.id,byId(e.id).type==='llm'?'No response':'Dropped','b');return}
+  if(e.fx==='leak'){floatTxt(e.id,'Data leaked','b');return}
+  if(e.fx==='ans'){H.a++;H.lat.push(e.lat);ping('c','g');return}
+  const n=byId(e.id);if(!n)return;
+  if(e.ph==='q'||e.ph==='x'){ping(e.id);if(n.type==='vector')floatTxt(e.id,'+ policy text','n');if(n.type==='router')floatTxt(e.id,'Routing','n')}
+}
+function frame(){
+  const now=performance.now(),out=[];
+  for(const p of packets){
+    while(p.ei<p.ev.length&&p.ev[p.ei].t<=now)fire(p.ev[p.ei++]);
+    const s=p.steps.find(x=>now>=x.t0&&now<x.t1);if(!s||s.k==='st')continue;
+    if(s.k==='die'){const o=(1-(now-s.t0)/(s.t1-s.t0)).toFixed(2);out.push(`<rect class="pf" x="${(s.x-6).toFixed(1)}" y="${(s.y-6).toFixed(1)}" width="12" height="12" opacity="${o}"/>`);continue}
+    const f=(now-s.t0)/(s.t1-s.t0),at=x=>{x=Math.max(0,Math.min(1,x));return s.e.getPointAtLength((s.dir>0?x:1-x)*s.L)};
+    const q=at(f),X=q.x.toFixed(1),Y=q.y.toFixed(1);
+    if(!reduce&&(s.ph==='q'||s.ph==='x'))for(const [k,o,r] of [[.05,.35,4.5],[.1,.18,3.5]]){const g=at(f-k*(160/s.L));out.push(`<circle class="tr" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${r}" opacity="${o}"/>`)}
+    out.push(s.ph==='q'?`<circle class="pq" cx="${X}" cy="${Y}" r="6"/>`:s.ph==='x'?`<path class="px" d="M${X} ${(q.y-7).toFixed(1)}l7 7-7 7-7-7z"/>`:s.ph==='l'?`<rect class="pf" x="${(q.x-5).toFixed(1)}" y="${(q.y-5).toFixed(1)}" width="10" height="10"/>`:`<circle class="pa" cx="${X}" cy="${Y}" r="5"/>`);
+  }
+  packets=packets.filter(p=>{if(now<p.fin)return true;while(p.ei<p.ev.length)fire(p.ev[p.ei++]);return false});
+  pk.innerHTML=out.join('');hud();
+  if(packets.length||busy)raf=requestAnimationFrame(frame);else{pk.innerHTML='';busyN={};nodesEl.querySelectorAll('.busy').forEach(n=>n.classList.remove('busy'))}
+}
+function lock(on){busy=on;board.classList.toggle('lock',on);$('#run').disabled=on;document.querySelectorAll('#chaos .btn').forEach(b=>b.disabled=on||demoOn)}
+function simulate(scn){return new Promise(res=>{
+  const an=analyze();
+  if(!an.ok){coach('The design cannot run yet',an.msg);res(null);return}
+  const m=model(an,scn);lock(true);H={s:0,a:0,c:0,f:0,lat:[]};wires(an.onPath);markStates(an,m,scn);
+  if(reduce){H.s=H.a=10;hud();setTimeout(()=>{lock(false);wires(an.onPath);res({an,m})},300);return}
+  const gap=scn==='spike'?55:230,dur=3400,start=performance.now();
+  const tick=setInterval(()=>{spawn(an,scn,m);if(performance.now()-start>dur){clearInterval(tick);setTimeout(()=>{lock(false);wires(an.onPath);res({an,m})},1900)}},gap);
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+})}
+async function run(){
+  if(busy)return;S.step='simulate';steps();coach('Simulation running','A normal day at peak: 12 requests a second. Filled dots are questions, rings are answers coming back.');
+  const r=await simulate('normal');if(!r)return;
+  const {an,m}=r;showMetrics(m);setLog(logLines(an,m));
+  const miss=TG.filter(g=>!g.ok(m[g.k]));S.pass=!miss.length;$('#submit').disabled=!S.pass;
+  if(S.pass)coach('All four targets met','Try the stress tests on the right to see how your design behaves under pressure, then submit it for review.',[['Submit for review',openSubmit]]);
+  else coach(`${4-miss.length} of 4 targets met`,`Missed: ${miss.map(g=>g.l.toLowerCase()).join(', ')}. Change the design and run again, or take a hint.`,S.hints<3&&!demoOn?[['Take a hint',hint]]:[]);
+}
+async function chaos(scn,btn){
+  if(busy)return;const em=btn.querySelector('em');
+  const label={spike:'Sale day: traffic jumps from 12 to 120 requests a second.',outage:'The large model’s provider goes down for five minutes.',inject:'3 in 10 messages try to trick the bot into revealing other customers’ orders.'}[scn];
+  coach('Stress test running',label);
+  const r=await simulate(scn);if(!r)return;const {an,m}=r;let ok,why;
+  if(scn==='spike'){ok=m.err<.01;why=ok?`The load balancer scaled out; errors stayed at ${(m.err*100).toFixed(1)}%`:`The app server was overloaded and ${Math.round(m.err*100)}% of requests failed. One server cannot take 120 requests a second`}
+  if(scn==='outage'){ok=m.err<.01;why=ok?'The router fell back to the small model, so users still got answers':an.cache?'Only cached answers survived; 65% of users got errors':'Every request failed: the design depends on a single model provider'}
+  if(scn==='inject'){ok=an.guard;why=ok?'The guardrail blocked every malicious message':'Malicious messages reached the model with nothing to stop them'}
+  S.chaos[scn]=ok;em.textContent=ok?'✓ Survived':'✕ Failed';em.className=ok?'ok':'no';
+  setLog([[ok?'ok':'no',why],...logLines(an,model(an,'normal'))]);
+  coach(ok?'Stress test survived':'Stress test failed',why+(ok?'.':'. Stress tests do not block submission, but the reviewer runs them too.'));
+}
+document.querySelectorAll('#chaos .btn').forEach(b=>b.onclick=()=>chaos(b.dataset.c,b));
+$('#run').onclick=run;
+
+/* ---------- hints and coach ---------- */
+const HINTS={rag:['Where does the truth live?','The model has never read ShopKart’s returns policy, so it guesses. Store the policy documents where the app can search them, and add the matching text to the prompt before the model answers.'],
+cache:['Most chats repeat','About a third of chats ask the same few questions, such as “What is the return window?”. What if a repeated question never reached the model at all?'],
+router:['Does every question need the biggest model?','“What is the return window?” is easy. A small model answers it well at about a tenth of the cost. Send easy questions to a small model and only hard ones to the large one.']};
+function hint(){
+  if(S.hints>=3)return;const an=analyze();
+  const need=[];if(!an.ok||!an.rag)need.push('rag');if(!an.ok||!an.cache)need.push('cache');if(!an.ok||!an.routerActive)need.push('router');
+  const k=need.find(x=>!S.given.includes(x))||need[0]||'cache';S.given.push(k);S.hints++;
+  $('#hintL').textContent=`Hint (${3-S.hints} left)`;if(S.hints>=3)$('#hint').disabled=true;
+  coach('Hint: '+HINTS[k][0],HINTS[k][1]);
+}
+$('#hint').onclick=hint;
+const STEPN={brief:'Step 1 of 4 · Brief',design:'Step 2 of 4 · Design',simulate:'Step 3 of 4 · Simulate',review:'Step 4 of 4 · Review'};
+function coach(t,x,acts=[],src){$('#cS').textContent=(demoOn?'Guided run · ':'')+STEPN[S.step];$('#cT').textContent=t;$('#cX').textContent=x;const a=$('#cA');a.innerHTML='';acts.forEach(([l,f])=>{const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=f;a.append(b)});if(src===undefined)clearSrc()}
+
+/* ---------- review ---------- */
+let lastFocus=null;
+function openSubmit(){lastFocus=document.activeElement;$('#modal').classList.add('on');$('#notes').focus()}
+$('#submit').onclick=openSubmit;
+$('#cancel').onclick=()=>{$('#modal').classList.remove('on');lastFocus?.focus()};
+$('#send').onclick=()=>{S.notes=$('#notes').value.trim();$('#modal').classList.remove('on');review()};
+function review(){
+  const an=analyze(),m=model(an,'normal'),sp=model(an,'spike'),out=model(an,'outage');
+  const met=TG.filter(g=>g.ok(m[g.k])).length,n=S.notes.length;
+  const D=[['Requirements fit',20,met/4*20],['Architecture soundness',20,12+(an.lb?4:0)+(an.mon?4:0)],['AI-specific design',20,(an.rag?8:0)+(an.routerActive?6:0)+(an.cache?4:0)],['Scale and performance',15,(m.avg<=2000?9:4)+(sp.err<.01?6:0)],['Cost efficiency',10,m.cost<=50000?(m.cost<=42500?10:7):2],['Safety and reliability',10,(an.guard?5:0)+(out.err<.01?3:out.err<.5?1:0)+(an.mon?2:0)],['Justification',5,n>=60?5:n>0?3:0]];
+  const rub=D.reduce((t,d)=>t+d[2],0),score=Math.round(met/4*40+rub*.6),pass=score>=70;
+  if(pass&&!S.counted){S.solved++;S.counted=true}
+  const G=[],Bd=[],Sr=[];
+  if(an.rag)G.push('Answers are grounded in the policy documents through retrieval, so hallucination risk is low.');
+  if(an.cache)G.push('The semantic cache takes about a third of traffic off the model, cutting both cost and response time.');
+  if(an.routerActive)G.push('Routing easy questions to a small model keeps the large model for the cases that need it, and gives you a fallback during an outage.');
+  if(an.lb)G.push('The load balancer with autoscaling removes the single app server as a point of failure.');
+  if(an.guard)G.push('The guardrail blocks prompt-injection attempts before they reach the model.');
+  if(!an.guard)Bd.push('No input guardrail: in the injection test, malicious messages reached the model.');
+  if(!an.lb)Bd.push('One app server is a single point of failure, and it fails the sale-day spike.');
+  if(!an.mon)Bd.push('No monitoring: you would not see cost, latency or bad answers drift after launch.');
+  if(!an.routerActive)Bd.push('One model size for every question: either too costly or too weak for hard refund cases.');
+  if(!an.rag)Bd.push('Answers are not grounded in the policy documents, so the bot can invent rules.');
+  if(n<60)Bd.push('Your notes are short. Name the main trade-off and why you accepted it.');
+  Sr.push('Build an evaluation set of about 200 real customer questions with approved answers, and run it on every prompt or model change.');
+  if(an.cache)Sr.push('Clear cached answers whenever the returns policy document changes, or the cache will serve last month’s policy.');
+  Sr.push('Log every answer with the policy passages it used, so support staff can audit disputed refunds.');
+  const fq=an.cache?'Your cache serves about 35% of questions. The returns policy changes next Monday. How do you make sure no customer gets the old answer?':'Sale day brings 10 times the traffic. Which part of your design breaks first, and what would you change?';
+  const REF=[['App server','app'],['Vector DB with retrieval','rag'],['Semantic cache','cache'],['Model router with small and large models','routerActive'],['Guardrail','guard'],['Load balancer with autoscaling','lb'],['Monitoring','mon']];
+  const C=2*Math.PI*58;
+  const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+  $('#rv').innerHTML=`<div class="rhead"><svg class="ring" viewBox="0 0 140 140" role="img" aria-label="Score ${score} out of 100"><circle class="trk" cx="70" cy="70" r="58" fill="none" stroke-width="12"/><circle id="arc" class="arc ${pass?'ok':'no'}" cx="70" cy="70" r="58" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1.2s ease-out"/><text x="70" y="78" text-anchor="middle" font-size="36">${score}</text><text class="sub" x="70" y="99" text-anchor="middle" font-size="13">out of 100</text></svg>
+  <div><h2 id="rvh" tabindex="-1">${pass?'Passed: a sound, affordable design':'Not yet: the design needs another pass'}</h2><p>${met} of 4 targets met in simulation (40% of the score). The reviewer scored the design on seven dimensions (60%) and ran all three stress tests. ${pass?'This problem counts towards your level.':'You need 70 to pass.'}</p></div></div>
+  <div class="rgrid"><div class="card"><h3>Score by dimension</h3>${D.map(([l,w,v])=>`<div class="dim"><span>${l}</span><b>${Math.round(v)} / ${w}</b><div class="bar" aria-hidden="true"><i class="${v/w>=.7?'ok':'no'}" style="width:0" data-w="${v/w*100}%"></i></div></div>`).join('')}
+  <h3 style="margin-top:22px">L2 Builder progress</h3><div class="dim"><span>Problems passed</span><b>${S.solved} / 8</b><div class="bar" aria-hidden="true"><i class="ok" style="width:0" data-w="${S.solved/8*100}%"></i></div></div><p style="color:var(--quiet);font-size:14px;margin:6px 0 0">Pass 6 problems and the capstone to reach L3 AI engineer.</p></div>
+  <div class="card fb"><h3>Reviewer feedback</h3><h4 class="g">${OKI}What works</h4><ul>${li(G.length?G:['The design runs end to end.'])}</ul><h4 class="b">${NOI}Gaps</h4><ul>${li(Bd)}</ul><h4 class="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>What a senior engineer would add</h4><ul>${li(Sr)}</ul>
+  ${S.notes?`<h4>Your notes</h4><p style="color:var(--quiet);font-size:15px;margin:0">${esc(S.notes)}</p>`:''}
+  <div class="q"><p><b>Follow-up question</b><br>${fq}</p><label class="sr" for="fqa">Your answer to the follow-up question</label><textarea id="fqa" placeholder="Answer as you would in a design review"></textarea></div></div></div>
+  <div class="card" style="margin-top:24px"><h3>Your design and the reference design</h3><div class="scroll"><table><thead><tr><th>Component</th><th>Reference</th><th>Yours</th></tr></thead><tbody>${REF.map(([l,k])=>{const y=k==='app'?true:an[k];return `<tr><td>${l}</td><td class="y">✓ Included</td><td class="${y?'y':'n'}">${y?'✓ Included':'✕ Missing'}</td></tr>`}).join('')}<tr><td>Evaluation set (taught in the next lesson)</td><td class="y">✓ Included</td><td>Not in this palette</td></tr></tbody></table></div>
+  <p style="color:var(--quiet);font-size:15px;margin:12px 0 0">Several designs can pass. The reference adds a guardrail, monitoring and an evaluation set because the bot talks to customers about money.</p></div>
+  <div class="ract"><button class="btn pri" id="back">Back to the design</button><button class="btn" id="again">Try the problem again</button></div>
+  <p class="note">Sample review. In the full site the AI reviewer writes this feedback from your design, results and notes, scored against a fixed rubric.</p>`;
+  document.querySelector('.app').classList.add('rv');S.step='review';steps();scrollTo(0,0);$('#review').scrollTop=0;$('#rvh').focus({preventScroll:true});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#arc').style.strokeDashoffset=C*(1-score/100);tween($('#rv .ring text'),0,score,v=>String(Math.round(v)));document.querySelectorAll('#rv .bar i').forEach(i=>i.style.width=i.dataset.w)}));
+  $('#back').onclick=()=>{document.querySelector('.app').classList.remove('rv');S.step='simulate';steps();fit();$('#run').focus()};
+  $('#again').onclick=()=>{document.querySelector('.app').classList.remove('rv');$('#reset').onclick();fit();$('#run').focus()};
+}
+
+/* ---------- guided run ---------- */
+const wait=ms=>new Promise((r,j)=>setTimeout(()=>abortDemo?j('stop'):r(),ms));
+const glide=(id,x,y)=>new Promise(r=>{const n=byId(id),x0=n.x,y0=n.y,t0=performance.now();const st=()=>{const f=Math.min(1,(performance.now()-t0)/600),e=f*(2-f);n.x=x0+(x-x0)*e;n.y=y0+(y-y0)*e;const el=nodesEl.querySelector(`[data-id="${id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}wires();f<1?requestAnimationFrame(st):r()};st()});
+const flash=id=>nodesEl.querySelector(`[data-id="${id}"]`)?.classList.add('flash');
+const cur=$('#cur');
+const toScreen=(x,y)=>{const r=board.getBoundingClientRect();return [r.left+x*scale,r.top+y*scale]};
+function moveCur(x0,y0,x1,y1,ms,onStep){return new Promise(r=>{cur.hidden=false;if(reduce||!ms){cur.style.transform=`translate(${x1}px,${y1}px)`;onStep&&onStep(1);r();return}const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const x=x0+(x1-x0)*e,y=y0+(y1-y0)*e;cur.style.transform=`translate(${x}px,${y}px)`;onStep&&onStep(e,x,y);k<1?requestAnimationFrame(st):r()};st()})}
+let curPos=[innerWidth/2,innerHeight/2];
+async function fakeAdd(k,x,y){
+  if(abortDemo)throw 'stop';
+  const b=document.querySelector(`.pal[data-k="${k}"]`);b.scrollIntoView({block:'nearest',inline:'center'});await wait(250);
+  const r=b.getBoundingClientRect(),bx=r.left+r.width/2,by=r.top+r.height/2;
+  await moveCur(curPos[0],curPos[1],bx,by,650);b.style.background='var(--tint)';await wait(200);
+  const [t,tier]=k.split('-'),g=document.createElement('div');g.className='ghost';g.innerHTML=nodeHTML({id:'g',type:t,tier:tier||'large',x:0,y:0});document.body.append(g);
+  const [tx,ty]=toScreen(x+NW/2,y+NH/2);
+  await moveCur(bx,by,tx,ty,900,(e,cx,cy)=>{g.style.left=(cx-NW/2)+'px';g.style.top=(cy-NH/2)+'px';g.style.transform=`scale(${.85+.15*e})`});
+  g.remove();b.style.background='';curPos=[tx,ty];return addNode(t,tier,x,y);
+}
+async function fakeLink(a,b){
+  if(abortDemo)throw 'stop';
+  const A=byId(a),B=byId(b),c=ctr(A);const [px,py]=toScreen(A.x+NW,c[1]),[qx,qy]=toScreen(...ctr(B));
+  await moveCur(curPos[0],curPos[1],px,py,550);await wait(150);
+  await moveCur(px,py,qx,qy,750,e=>{const bx=A.x+NW+(ctr(B)[0]-A.x-NW)*e,by=c[1]+(ctr(B)[1]-c[1])*e;tmp.setAttribute('d',`M${A.x+NW} ${c[1]}L${bx} ${by}`)});
+  tmp.setAttribute('d','');curPos=[qx,qy];addEdge(a,b);
+}
+async function fakeCut(a,b){
+  if(abortDemo)throw 'stop';
+  const e=wireEl.get(a+'>'+b);if(!e){delEdge(a,b);return}const m=e.getPointAtLength(e.getTotalLength()/2),[x,y]=toScreen(m.x,m.y);
+  await moveCur(curPos[0],curPos[1],x,y,600);e.style.stroke='var(--bad)';e.style.strokeDasharray='6 4';await wait(450);curPos=[x,y];delEdge(a,b);
+}
+async function clickBtn(sel){const b=$(sel),r=b.getBoundingClientRect();await moveCur(curPos[0],curPos[1],r.left+r.width/2,r.top+r.height/2,600);curPos=[r.left+r.width/2,r.top+r.height/2];b.classList.add('flashb');setTimeout(()=>b.classList.remove('flashb'),400);await wait(150)}
+async function demo(){
+  if(demoOn){abortDemo=true;return}
+  demoOn=true;abortDemo=false;$('#demoL').textContent='Stop the guided run';
+  document.querySelector('.app').classList.remove('rv');
+  const solved=S.solved;S=fresh();S.solved=solved;S.step='design';hist=[];render();resetPanel();fit();
+  ['#hint','#undo','#reset','#submit'].forEach(s=>$(s).disabled=true);document.querySelectorAll('.pal,#chaos .btn').forEach(b=>b.disabled=true);
+  try{
+    coach('The starting design','Users talk to an app server, which sends every question to a large model. Let’s see how it performs.');await wait(3000);
+    await clickBtn('#run');await run();await wait(3600);
+    coach('Hint: where does the truth live?','The model has never read the returns policy, so it guesses. Add a vector database holding the policy, and let the app search it before asking the model.');await wait(3800);
+    const v=await fakeAdd('vector',200,410);flash(v);await wait(500);await fakeLink('a',v);await wait(1200);
+    coach('Next: stop paying for repeat questions','A semantic cache sits between the app and the model. A question close enough to one answered before gets the stored answer instantly.');await wait(3400);
+    await fakeCut('a','l1');const c=await fakeAdd('cache',390,230);flash(c);await wait(300);await fakeLink('a',c);await fakeLink(c,'l1');await wait(900);
+    await clickBtn('#run');await run();await wait(3400);
+    coach('Still over budget','Every miss still goes to the large model. Add a model router and a small model: easy questions go small, hard ones go large.');await wait(3600);
+    await glide('l1',790,140);await fakeCut(c,'l1');const r=await fakeAdd('router',580,230);flash(r);await fakeLink(c,r);await fakeLink(r,'l1');
+    const s=await fakeAdd('llm-small',790,330);flash(s);await fakeLink(r,s);await wait(900);
+    await clickBtn('#run');await run();await wait(3400);
+    coach('Now the stress test','A sale day brings ten times the traffic. One app server will not cope. Watch.');await wait(2800);
+    await clickBtn('[data-c="spike"]');await chaos('spike',document.querySelector('[data-c="spike"]'));await wait(3600);
+    coach('Fix: a load balancer with autoscaling','Requests now enter through a load balancer that adds app servers as traffic grows.');await wait(2800);
+    await fakeCut('c','a');const lb=await fakeAdd('lb',105,80);flash(lb);await fakeLink('c',lb);await fakeLink(lb,'a');await wait(900);
+    await clickBtn('[data-c="spike"]');await chaos('spike',document.querySelector('[data-c="spike"]'));await wait(3400);
+    await clickBtn('#run');await run();await wait(3000);
+    coach('Submit with a short justification','The reviewer reads the notes as well as the design.');await wait(2600);
+    S.notes='Retrieval grounds answers in the policy. The cache and router cut cost from about ₹1.1 lakh to under ₹50,000 a month; I accepted a small model for easy questions. A load balancer handles sale-day traffic.';
+    await clickBtn('#submit');cur.hidden=true;demoOn=false;review();
+  }catch(e){cur.hidden=true;demoOn=false;tmp.setAttribute('d','');document.querySelectorAll('.ghost').forEach(g=>g.remove());coach('Guided run stopped','Carry on from here, or press Reset to start the problem yourself.')}
+  demoOn=false;$('#demoL').textContent='Watch a guided run';
+  ['#hint','#undo','#reset'].forEach(s=>$(s).disabled=false);$('#hint').disabled=S.hints>=3;$('#submit').disabled=!S.pass;document.querySelectorAll('.pal,#chaos .btn').forEach(b=>b.disabled=false);
+}
+$('#demo').onclick=demo;
+
+/* ---------- start ---------- */
+render();resetPanel();fit();
+coach('Read the brief, then fix the design','This is the design a junior engineer shipped. Press Run simulation to see how it performs, or watch a guided run first.');
+}
+</script>
+</body>
+</html>
