@@ -1,0 +1,579 @@
+{
+  "title": "Component catalogue",
+  "$comment": "Generated from the Zod schemas in packages/content by `pnpm content:schema`. Do not edit by hand.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "simulation": {
+      "type": "object",
+      "properties": {
+        "baseErrorRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "queueSaturation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "queueCap": {
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "baseErrorRate",
+        "queueSaturation",
+        "queueCap"
+      ],
+      "additionalProperties": false
+    },
+    "animation": {
+      "type": "object",
+      "properties": {
+        "packetSpeedPxPerMs": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spawnEveryMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spawnEverySpikeMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "runForMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rippleThrottleMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "countUpMs": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "packetSpeedPxPerMs",
+        "spawnEveryMs",
+        "spawnEverySpikeMs",
+        "runForMs",
+        "rippleThrottleMs",
+        "countUpMs"
+      ],
+      "additionalProperties": false
+    },
+    "components": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "client"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "canBeTarget": {
+                "type": "boolean",
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "canBeTarget"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "app"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "capacityRps": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "baseLatencyMs": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "capacityRps",
+              "baseLatencyMs"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "lb"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "latencyMs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "capacityMultiplier": {
+                "type": "number",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "latencyMs",
+              "capacityMultiplier"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "cache"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "hitRate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "lookupMs": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "hitRate",
+              "lookupMs"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "vector"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "retrievalMs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "tokenMultiplier": {
+                "type": "number",
+                "minimum": 1
+              },
+              "sideTripMs": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "retrievalMs",
+              "tokenMultiplier",
+              "sideTripMs"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "router"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "latencyMs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "smallShare": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "latencyMs",
+              "smallShare"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "llm"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "defaultTier": {
+                "type": "string",
+                "enum": [
+                  "small",
+                  "large"
+                ]
+              },
+              "tiers": {
+                "type": "object",
+                "properties": {
+                  "small": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "costPerCall": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "latencyMs": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "dwellMs": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "costPerCall",
+                      "latencyMs",
+                      "dwellMs"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "large": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "costPerCall": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "latencyMs": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "dwellMs": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "costPerCall",
+                      "latencyMs",
+                      "dwellMs"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "small",
+                  "large"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "defaultTier",
+              "tiers"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "guard"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "latencyMs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "blocksInjection": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost",
+              "latencyMs",
+              "blocksInjection"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "mon"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paletteLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monthlyCost": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "subtitle",
+              "icon",
+              "paletteLabel",
+              "monthlyCost"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "simulation",
+    "animation",
+    "components"
+  ],
+  "additionalProperties": false
+}

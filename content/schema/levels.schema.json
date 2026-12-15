@@ -1,0 +1,49 @@
+{
+  "title": "Levels",
+  "$comment": "Generated from the Zod schemas in packages/content by `pnpm content:schema`. Do not edit by hand.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "levels": {
+      "minItems": 5,
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scale": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scale"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "levels"
+  ],
+  "additionalProperties": false
+}

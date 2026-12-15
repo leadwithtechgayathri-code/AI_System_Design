@@ -1,0 +1,558 @@
+{
+  "$schema": "../schema/problem.schema.json",
+
+  "id": "returns-policy-bot",
+  "title": "Returns-policy support bot",
+  "level": "L2",
+  "type": "Build",
+  "minutes": 30,
+
+  "scenario": "ShopKart, a fashion brand selling online, gets about 5,000 support chats a day, mostly about returns and refunds. A junior engineer shipped a first AI assistant. It is slow, expensive and sometimes invents policies. Fix it.",
+
+  "requirements": {
+    "functional": [
+      "Answer return and refund questions in chat",
+      "Every answer must come from the official policy documents",
+      "Peak load of 12 requests a second (5,000 users a day, about 3 questions each)"
+    ],
+    "traffic": {
+      "usersPerDay": 5000,
+      "questionsPerUser": 3,
+      "monthlyRequests": 450000,
+      "peakRps": 12
+    },
+    "targets": [
+      {
+        "id": "avg",
+        "metric": "avg",
+        "label": "Average response",
+        "targetText": "Target: 2.0 s or less",
+        "op": "<=",
+        "value": 2000,
+        "format": "seconds",
+        "bar": { "kind": "linear", "max": 4500 }
+      },
+      {
+        "id": "cost",
+        "metric": "cost",
+        "label": "Monthly cost",
+        "targetText": "Target: ₹50,000 or less",
+        "op": "<=",
+        "value": 50000,
+        "format": "inr",
+        "bar": { "kind": "linear", "max": 130000 }
+      },
+      {
+        "id": "hall",
+        "metric": "hall",
+        "label": "Hallucination risk",
+        "targetText": "Target: Low",
+        "op": "==",
+        "value": "Low",
+        "format": "text",
+        "bar": { "kind": "levels", "levels": { "Low": 0.2, "High": 0.9 }, "marker": 0.35 }
+      },
+      {
+        "id": "err",
+        "metric": "err",
+        "label": "Errors",
+        "targetText": "Target: under 1%",
+        "op": "<",
+        "value": 0.01,
+        "format": "percent",
+        "bar": { "kind": "linear", "max": 0.125, "offset": 0.02, "marker": 0.1 }
+      }
+    ]
+  },
+
+  "constraints": [
+    "The returns policy changes every month",
+    "Finance has fixed the budget; it will not grow"
+  ],
+
+  "engineerThinks": [
+    "Which questions repeat, and do they need the model every time?",
+    "Where does the truth live, and how does the model see it?",
+    "Does every question need the biggest model?",
+    "What happens on sale day, or when the model provider is down?"
+  ],
+
+  "canvas": {
+    "start": {
+      "nodes": [
+        { "id": "c", "kind": "client", "x": 10, "y": 230 },
+        { "id": "a", "kind": "app", "x": 200, "y": 230 },
+        { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 230 }
+      ],
+      "edges": [
+        ["c", "a"],
+        ["a", "l1"]
+      ]
+    },
+    "subtitles": { "client": "5,000 a day", "vector": "Policy documents" },
+    "resetMessage": "This is what the junior engineer shipped. Press Run simulation to see how it performs."
+  },
+
+  "palette": [
+    { "kind": "lb", "slot": [105, 80] },
+    { "kind": "cache", "slot": [390, 350] },
+    { "kind": "vector", "slot": [200, 410] },
+    { "kind": "router", "slot": [580, 350] },
+    { "kind": "llm", "tier": "small", "slot": [790, 330] },
+    { "kind": "llm", "tier": "large", "slot": [790, 140] },
+    { "kind": "guard", "slot": [390, 80] },
+    { "kind": "mon", "slot": [580, 430] },
+    { "kind": "app", "slot": [200, 90] }
+  ],
+
+  "simulation": {
+    "stressTests": [
+      {
+        "id": "spike",
+        "label": "Sale-day spike ×10",
+        "description": "Sale day: traffic jumps from 12 to 120 requests a second.",
+        "trafficMultiplier": 10,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "spike"
+        },
+        "survived": [{ "text": "The load balancer scaled out; errors stayed at {errPct}%" }],
+        "failed": [
+          {
+            "text": "The app server was overloaded and {errPctRounded}% of requests failed. One server cannot take 120 requests a second"
+          }
+        ]
+      },
+      {
+        "id": "outage",
+        "label": "LLM provider outage",
+        "description": "The large model’s provider goes down for five minutes.",
+        "largeProviderDown": true,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "outage"
+        },
+        "survived": [
+          { "text": "The router fell back to the small model, so users still got answers" }
+        ],
+        "failed": [
+          {
+            "if": { "kind": "flag", "flag": "cache" },
+            "text": "Only cached answers survived; {errPctRounded}% of users got errors"
+          },
+          { "text": "Every request failed: the design depends on a single model provider" }
+        ]
+      },
+      {
+        "id": "inject",
+        "label": "Prompt-injection attack",
+        "description": "3 in 10 messages try to trick the bot into revealing other customers’ orders.",
+        "maliciousShare": 0.3,
+        "surviveWhen": { "kind": "flag", "flag": "guard" },
+        "survived": [{ "text": "The guardrail blocked every malicious message" }],
+        "failed": [{ "text": "Malicious messages reached the model with nothing to stop them" }]
+      }
+    ],
+    "log": [
+      {
+        "if": { "kind": "flag", "flag": "cache" },
+        "tone": "ok",
+        "text": "Semantic cache answered {cacheHitPct}% of questions without calling the model"
+      },
+      {
+        "if": { "kind": "flag", "flag": "routerActive" },
+        "tone": "ok",
+        "text": "Model router sent {smallSharePct}% of questions to the small model"
+      },
+      {
+        "if": { "kind": "model", "is": "large" },
+        "tone": "no",
+        "text": "Every question went to the large model: {llmCost} a month in LLM calls"
+      },
+      {
+        "if": { "kind": "model", "is": "small" },
+        "tone": "no",
+        "text": "Only a small model: cheap, but weaker on complex refund cases"
+      },
+      {
+        "if": { "kind": "flag", "flag": "rag" },
+        "tone": "ok",
+        "text": "Retrieval added policy text to every prompt (+150 ms, +20% tokens)"
+      },
+      {
+        "if": { "kind": "flag", "flag": "rag", "is": false },
+        "tone": "no",
+        "text": "The model never saw the policy documents, so it guessed answers"
+      },
+      {
+        "if": { "kind": "metric", "metric": "rho", "op": ">", "value": 0.85 },
+        "tone": "no",
+        "text": "App server at {loadPct}% of capacity"
+      },
+      {
+        "if": { "kind": "metric", "metric": "rho", "op": "<=", "value": 0.85 },
+        "tone": "ok",
+        "text": "App server at {loadPct}% of capacity"
+      },
+      {
+        "if": { "kind": "flag", "flag": "guard" },
+        "tone": "ok",
+        "text": "Guardrail checked every message (+80 ms)"
+      }
+    ]
+  },
+
+  "pass": { "targetsWeight": 40, "rubricWeight": 0.6, "passScore": 70 },
+
+  "rubric": [
+    {
+      "id": "requirements-fit",
+      "label": "Requirements fit",
+      "max": 20,
+      "rules": [{ "kind": "targetsShare", "points": 20 }]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture soundness",
+      "max": 20,
+      "rules": [
+        { "kind": "fixed", "points": 12 },
+        { "kind": "when", "if": { "kind": "flag", "flag": "lb" }, "points": 4 },
+        { "kind": "when", "if": { "kind": "flag", "flag": "mon" }, "points": 4 }
+      ]
+    },
+    {
+      "id": "ai-design",
+      "label": "AI-specific design",
+      "max": 20,
+      "rules": [
+        { "kind": "when", "if": { "kind": "flag", "flag": "rag" }, "points": 8 },
+        { "kind": "when", "if": { "kind": "flag", "flag": "routerActive" }, "points": 6 },
+        { "kind": "when", "if": { "kind": "flag", "flag": "cache" }, "points": 4 }
+      ]
+    },
+    {
+      "id": "scale",
+      "label": "Scale and performance",
+      "max": 15,
+      "rules": [
+        { "kind": "when", "if": { "kind": "target", "target": "avg" }, "points": 9, "else": 4 },
+        { "kind": "when", "if": { "kind": "scenario", "scenario": "spike" }, "points": 6 }
+      ]
+    },
+    {
+      "id": "cost",
+      "label": "Cost efficiency",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": { "kind": "metric", "metric": "cost", "op": "<=", "value": 42500 },
+              "points": 10
+            },
+            {
+              "if": { "kind": "metric", "metric": "cost", "op": "<=", "value": 50000 },
+              "points": 7
+            }
+          ],
+          "else": 2
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "label": "Safety and reliability",
+      "max": 10,
+      "rules": [
+        { "kind": "when", "if": { "kind": "flag", "flag": "guard" }, "points": 5 },
+        {
+          "kind": "bands",
+          "bands": [
+            { "if": { "kind": "scenario", "scenario": "outage" }, "points": 3 },
+            {
+              "if": {
+                "kind": "metric",
+                "metric": "err",
+                "op": "<",
+                "value": 0.5,
+                "scenario": "outage"
+              },
+              "points": 1
+            }
+          ]
+        },
+        { "kind": "when", "if": { "kind": "flag", "flag": "mon" }, "points": 2 }
+      ]
+    },
+    {
+      "id": "justification",
+      "label": "Justification",
+      "max": 5,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            { "if": { "kind": "notes", "minLength": 60 }, "points": 5 },
+            { "if": { "kind": "notes", "minLength": 1 }, "points": 3 }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "hints": {
+    "max": 3,
+    "fallback": "cache",
+    "items": [
+      {
+        "id": "rag",
+        "title": "Where does the truth live?",
+        "text": "The model has never read ShopKart’s returns policy, so it guesses. Store the policy documents where the app can search them, and add the matching text to the prompt before the model answers.",
+        "when": {
+          "kind": "any",
+          "of": [
+            { "kind": "flag", "flag": "valid", "is": false },
+            { "kind": "flag", "flag": "rag", "is": false }
+          ]
+        }
+      },
+      {
+        "id": "cache",
+        "title": "Most chats repeat",
+        "text": "About a third of chats ask the same few questions, such as “What is the return window?”. What if a repeated question never reached the model at all?",
+        "when": {
+          "kind": "any",
+          "of": [
+            { "kind": "flag", "flag": "valid", "is": false },
+            { "kind": "flag", "flag": "cache", "is": false }
+          ]
+        }
+      },
+      {
+        "id": "router",
+        "title": "Does every question need the biggest model?",
+        "text": "“What is the return window?” is easy. A small model answers it well at about a tenth of the cost. Send easy questions to a small model and only hard ones to the large one.",
+        "when": {
+          "kind": "any",
+          "of": [
+            { "kind": "flag", "flag": "valid", "is": false },
+            { "kind": "flag", "flag": "routerActive", "is": false }
+          ]
+        }
+      }
+    ]
+  },
+
+  "reference": {
+    "rows": [
+      { "label": "App server", "yours": true },
+      { "label": "Vector DB with retrieval", "yours": { "kind": "flag", "flag": "rag" } },
+      { "label": "Semantic cache", "yours": { "kind": "flag", "flag": "cache" } },
+      {
+        "label": "Model router with small and large models",
+        "yours": { "kind": "flag", "flag": "routerActive" }
+      },
+      { "label": "Guardrail", "yours": { "kind": "flag", "flag": "guard" } },
+      { "label": "Load balancer with autoscaling", "yours": { "kind": "flag", "flag": "lb" } },
+      { "label": "Monitoring", "yours": { "kind": "flag", "flag": "mon" } },
+      { "label": "Evaluation set (taught in the next lesson)", "yoursText": "Not in this palette" }
+    ],
+    "note": "Several designs can pass. The reference adds a guardrail, monitoring and an evaluation set because the bot talks to customers about money.",
+    "designs": [
+      {
+        "id": "start",
+        "label": "Starting design",
+        "design": {
+          "nodes": [
+            { "id": "c", "kind": "client", "x": 10, "y": 230 },
+            { "id": "a", "kind": "app", "x": 200, "y": 230 },
+            { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 230 }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": { "avgSeconds": 3.7, "cost": 114000, "hall": "High", "errPct": 0.2 }
+          }
+        ]
+      },
+      {
+        "id": "rag-cache",
+        "label": "+ Vector DB + cache (large only)",
+        "design": {
+          "nodes": [
+            { "id": "c", "kind": "client", "x": 10, "y": 230 },
+            { "id": "a", "kind": "app", "x": 200, "y": 230 },
+            { "id": "v", "kind": "vector", "x": 200, "y": 410 },
+            { "id": "k", "kind": "cache", "x": 390, "y": 350 },
+            { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 230 }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "v"],
+            ["a", "k"],
+            ["k", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": { "avgSeconds": 2.6, "cost": 95250, "hall": "Low", "errPct": 0.2 }
+          }
+        ]
+      },
+      {
+        "id": "routed",
+        "label": "+ router, small and large LLM",
+        "design": {
+          "nodes": [
+            { "id": "c", "kind": "client", "x": 10, "y": 230 },
+            { "id": "a", "kind": "app", "x": 200, "y": 230 },
+            { "id": "v", "kind": "vector", "x": 200, "y": 410 },
+            { "id": "k", "kind": "cache", "x": 390, "y": 350 },
+            { "id": "r", "kind": "router", "x": 580, "y": 350 },
+            { "id": "s1", "kind": "llm", "tier": "small", "x": 790, "y": 330 },
+            { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 140 }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "v"],
+            ["a", "k"],
+            ["k", "r"],
+            ["r", "s1"],
+            ["r", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": { "avgSeconds": 1.4, "cost": 41696, "hall": "Low", "errPct": 0.2 }
+          },
+          { "scenario": "spike", "expect": { "errPct": 79.2 } }
+        ]
+      },
+      {
+        "id": "guided-final",
+        "label": "Same + load balancer (the guided run's final design)",
+        "design": {
+          "nodes": [
+            { "id": "c", "kind": "client", "x": 10, "y": 230 },
+            { "id": "b", "kind": "lb", "x": 105, "y": 80 },
+            { "id": "a", "kind": "app", "x": 200, "y": 230 },
+            { "id": "v", "kind": "vector", "x": 200, "y": 410 },
+            { "id": "k", "kind": "cache", "x": 390, "y": 350 },
+            { "id": "r", "kind": "router", "x": 580, "y": 350 },
+            { "id": "s1", "kind": "llm", "tier": "small", "x": 790, "y": 330 },
+            { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 140 }
+          ],
+          "edges": [
+            ["c", "b"],
+            ["b", "a"],
+            ["a", "v"],
+            ["a", "k"],
+            ["k", "r"],
+            ["r", "s1"],
+            ["r", "l1"]
+          ]
+        },
+        "cases": [
+          { "scenario": "spike", "expect": { "errBelowPct": 1 } },
+          {
+            "scenario": "normal",
+            "notes": "Retrieval grounds answers; the cache and router cut cost; the load balancer survives sale day.",
+            "expect": { "score": 90 }
+          }
+        ]
+      }
+    ]
+  },
+
+  "debrief": {
+    "passHeadline": "Passed: a sound, affordable design",
+    "failHeadline": "Not yet: the design needs another pass",
+    "works": [
+      {
+        "if": { "kind": "flag", "flag": "rag" },
+        "text": "Answers are grounded in the policy documents through retrieval, so hallucination risk is low."
+      },
+      {
+        "if": { "kind": "flag", "flag": "cache" },
+        "text": "The semantic cache takes about a third of traffic off the model, cutting both cost and response time."
+      },
+      {
+        "if": { "kind": "flag", "flag": "routerActive" },
+        "text": "Routing easy questions to a small model keeps the large model for the cases that need it, and gives you a fallback during an outage."
+      },
+      {
+        "if": { "kind": "flag", "flag": "lb" },
+        "text": "The load balancer with autoscaling removes the single app server as a point of failure."
+      },
+      {
+        "if": { "kind": "flag", "flag": "guard" },
+        "text": "The guardrail blocks prompt-injection attempts before they reach the model."
+      }
+    ],
+    "worksFallback": "The design runs end to end.",
+    "gaps": [
+      {
+        "if": { "kind": "flag", "flag": "guard", "is": false },
+        "text": "No input guardrail: in the injection test, malicious messages reached the model."
+      },
+      {
+        "if": { "kind": "flag", "flag": "lb", "is": false },
+        "text": "One app server is a single point of failure, and it fails the sale-day spike."
+      },
+      {
+        "if": { "kind": "flag", "flag": "mon", "is": false },
+        "text": "No monitoring: you would not see cost, latency or bad answers drift after launch."
+      },
+      {
+        "if": { "kind": "flag", "flag": "routerActive", "is": false },
+        "text": "One model size for every question: either too costly or too weak for hard refund cases."
+      },
+      {
+        "if": { "kind": "flag", "flag": "rag", "is": false },
+        "text": "Answers are not grounded in the policy documents, so the bot can invent rules."
+      },
+      {
+        "if": { "kind": "not", "of": { "kind": "notes", "minLength": 60 } },
+        "text": "Your notes are short. Name the main trade-off and why you accepted it."
+      }
+    ],
+    "senior": [
+      {
+        "text": "Build an evaluation set of about 200 real customer questions with approved answers, and run it on every prompt or model change."
+      },
+      {
+        "if": { "kind": "flag", "flag": "cache" },
+        "text": "Clear cached answers whenever the returns policy document changes, or the cache will serve last month’s policy."
+      },
+      {
+        "text": "Log every answer with the policy passages it used, so support staff can audit disputed refunds."
+      }
+    ],
+    "followUp": [
+      {
+        "if": { "kind": "flag", "flag": "cache" },
+        "text": "Your cache serves about {cacheHitPct}% of questions. The returns policy changes next Monday. How do you make sure no customer gets the old answer?"
+      },
+      {
+        "text": "Sale day brings 10 times the traffic. Which part of your design breaks first, and what would you change?"
+      }
+    ]
+  },
+
+  "variants": []
+}

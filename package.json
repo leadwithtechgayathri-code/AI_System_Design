@@ -15,7 +15,9 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "pnpm --filter @lab/web e2e"
+    "e2e": "pnpm --filter @lab/web e2e",
+    "content:check": "pnpm --filter @lab/content check",
+    "content:schema": "pnpm --filter @lab/content schema"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

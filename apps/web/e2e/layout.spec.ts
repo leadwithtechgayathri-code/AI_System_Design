@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PROBLEM } from "./paths";
 
 async function boxes(page: Page) {
   const get = async (panel: string) => {
@@ -22,7 +23,7 @@ for (const { width, cols } of [
 ]) {
   test(`${width}px: three columns side by side`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto(PROBLEM);
     const { brief, canvas, results } = await boxes(page);
     expect(brief.width).toBeCloseTo(cols[0]!, 0);
     expect(results.width).toBeCloseTo(cols[1]!, 0);
@@ -36,7 +37,7 @@ for (const { width, cols } of [
 for (const width of [900, 390]) {
   test(`${width}px: panels stack as brief, canvas, results`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/");
+    await page.goto(PROBLEM);
     const { brief, canvas, results } = await boxes(page);
     for (const box of [brief, canvas, results]) expect(box.width).toBeCloseTo(width, 0);
     expect(canvas.y).toBeGreaterThanOrEqual(brief.y + brief.height - 1);

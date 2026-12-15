@@ -1,0 +1,10 @@
+{
+  "$schema": "./schema/levels.schema.json",
+  "levels": [
+    { "id": "L0", "name": "Foundations", "scale": "Concepts" },
+    { "id": "L1", "name": "Fresher", "scale": "Up to 1,000 users" },
+    { "id": "L2", "name": "Builder", "scale": "Up to 100,000 users" },
+    { "id": "L3", "name": "AI engineer", "scale": "Up to 10 million users" },
+    { "id": "L4", "name": "Architect", "scale": "Global" }
+  ]
+}

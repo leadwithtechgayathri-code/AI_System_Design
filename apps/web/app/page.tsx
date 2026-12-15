@@ -1,35 +1,30 @@
-import { AppShell } from "@/components/shell/AppShell";
-import { Workspace } from "@/components/shell/Workspace";
+import Link from "next/link";
+import { content, levelLabel } from "@/lib/content";
 
 export default function Home() {
+  const { problems } = content();
   return (
-    <AppShell step="brief">
-      <Workspace
-        briefLabelledBy="problem-title"
-        brief={
-          <>
-            <h1 id="problem-title" className="text-[25px] font-bold text-brand">
-              Problem brief
-            </h1>
-            <p className="mt-3 text-[15px]">The problem brief appears here.</p>
-          </>
-        }
-        canvas={
-          <div
-            id="stage"
-            tabIndex={-1}
-            className="stage-grid relative min-h-[300px] flex-1 bg-bg p-6 text-quiet"
-          >
-            <p>The design canvas appears here.</p>
-          </div>
-        }
-        results={
-          <>
-            <h2 className="text-lg font-bold">Results</h2>
-            <p className="mt-2 text-quiet">Run the simulation to see targets, cost and the log.</p>
-          </>
-        }
-      />
-    </AppShell>
+    <main className="mx-auto max-w-3xl px-5 py-12">
+      <h1 className="text-4xl font-bold text-brand">AI System Design Lab</h1>
+      <p className="mt-3 text-quiet">
+        Build an architecture, run it in a live simulation and get a scored design review.
+      </p>
+      <h2 className="mt-10 text-xl font-bold">Problems</h2>
+      <ul className="mt-4 grid gap-3 p-0">
+        {problems.map((p) => (
+          <li key={p.id} className="list-none">
+            <Link
+              href={`/problems/${p.id}`}
+              className="block min-h-11 rounded-panel border border-line bg-surface px-5 py-4 hover:border-brand"
+            >
+              <span className="font-display text-lg font-bold text-brand">{p.title}</span>
+              <span className="mt-1 block text-sm text-quiet">
+                {levelLabel(p.level)} · {p.type} · About {p.minutes} min
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }

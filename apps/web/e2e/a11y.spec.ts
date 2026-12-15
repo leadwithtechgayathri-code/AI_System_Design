@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { PROBLEM } from "./paths";
 import { expect, test } from "@playwright/test";
 
 for (const scheme of ["light", "dark"] as const) {
@@ -6,7 +7,7 @@ for (const scheme of ["light", "dark"] as const) {
     test(`no serious accessibility issues: ${scheme}, ${width}px`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
+      await page.goto(PROBLEM);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();

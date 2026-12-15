@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { PROBLEM } from "./paths";
 
 test("progress marks the current step", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(PROBLEM);
   const steps = page.getByRole("list", { name: "Progress" }).getByRole("listitem");
   await expect(steps).toHaveText(["1Brief", "2Design", "3Simulate", "4Review"]);
   await expect(steps.first()).toHaveAttribute("aria-current", "step");
@@ -10,7 +11,7 @@ test("progress marks the current step", async ({ page }) => {
 
 test("theme toggle switches, persists and returns to system", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto(PROBLEM);
   const html = page.locator("html");
   const group = page.getByRole("group", { name: "Colour theme" });
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -35,23 +36,30 @@ test("theme toggle switches, persists and returns to system", async ({ page }) =
 });
 
 test("keyboard: skip link first, then header controls in order", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(PROBLEM);
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to the design canvas" });
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
-
   await page.keyboard.press("Enter");
   await expect(page.locator("#stage")).toBeFocused();
 
+  // Back from the canvas lands on the last control in the brief.
   await page.keyboard.press("Shift+Tab");
-  await expect(page.getByRole("button", { name: "Dark" })).toBeFocused();
+  await expect(page.getByText("How an engineer thinks")).toBeFocused();
+
+  await page.reload();
+  for (const name of ["System", "Light", "Dark"]) {
+    await page.keyboard.press("Tab");
+    if (name === "System") await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name })).toBeFocused();
+  }
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
 test("theme buttons meet the 44px target size", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(PROBLEM);
   for (const name of ["System", "Light", "Dark"]) {
     const box = await page.getByRole("button", { name }).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);

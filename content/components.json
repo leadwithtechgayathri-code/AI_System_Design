@@ -1,0 +1,109 @@
+{
+  "$schema": "./schema/components.schema.json",
+  "simulation": {
+    "baseErrorRate": 0.002,
+    "queueSaturation": 0.95,
+    "queueCap": 20
+  },
+  "animation": {
+    "packetSpeedPxPerMs": 0.42,
+    "spawnEveryMs": 230,
+    "spawnEverySpikeMs": 55,
+    "runForMs": 3400,
+    "rippleThrottleMs": 380,
+    "countUpMs": [900, 1200]
+  },
+  "components": [
+    {
+      "kind": "client",
+      "name": "Users",
+      "subtitle": "Your customers",
+      "icon": "client",
+      "paletteLabel": "Users",
+      "monthlyCost": 0,
+      "canBeTarget": false
+    },
+    {
+      "kind": "app",
+      "name": "App server",
+      "subtitle": "FastAPI",
+      "icon": "app",
+      "paletteLabel": "App server",
+      "monthlyCost": 1500,
+      "capacityRps": 25,
+      "baseLatencyMs": 60
+    },
+    {
+      "kind": "lb",
+      "name": "Load balancer",
+      "subtitle": "Autoscale 1 to 8",
+      "icon": "lb",
+      "paletteLabel": "Load balancer",
+      "monthlyCost": 1000,
+      "latencyMs": 5,
+      "capacityMultiplier": 8
+    },
+    {
+      "kind": "cache",
+      "name": "Semantic cache",
+      "subtitle": "Repeat questions",
+      "icon": "cache",
+      "paletteLabel": "Semantic cache",
+      "monthlyCost": 2000,
+      "hitRate": 0.35,
+      "lookupMs": 15
+    },
+    {
+      "kind": "vector",
+      "name": "Vector DB",
+      "subtitle": "Documents",
+      "icon": "vector",
+      "paletteLabel": "Vector DB",
+      "monthlyCost": 4000,
+      "retrievalMs": 150,
+      "tokenMultiplier": 1.2,
+      "sideTripMs": 160
+    },
+    {
+      "kind": "router",
+      "name": "Model router",
+      "subtitle": "Easy to small",
+      "icon": "router",
+      "paletteLabel": "Model router",
+      "monthlyCost": 500,
+      "latencyMs": 10,
+      "smallShare": 0.7
+    },
+    {
+      "kind": "llm",
+      "name": "LLM",
+      "subtitle": "",
+      "icon": "llm",
+      "paletteLabel": "LLM",
+      "monthlyCost": 0,
+      "defaultTier": "large",
+      "tiers": {
+        "small": { "label": "Small model", "costPerCall": 0.03, "latencyMs": 1100, "dwellMs": 320 },
+        "large": { "label": "Large model", "costPerCall": 0.25, "latencyMs": 3600, "dwellMs": 850 }
+      }
+    },
+    {
+      "kind": "guard",
+      "name": "Guardrail",
+      "subtitle": "Input filter",
+      "icon": "guard",
+      "paletteLabel": "Guardrail",
+      "monthlyCost": 1500,
+      "latencyMs": 80,
+      "blocksInjection": true
+    },
+    {
+      "kind": "mon",
+      "name": "Monitoring",
+      "subtitle": "Traces and cost",
+      "icon": "mon",
+      "paletteLabel": "Monitoring",
+      "monthlyCost": 1000
+    }
+  ]
+}

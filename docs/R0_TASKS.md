@@ -21,10 +21,12 @@ Work in this order. Finish each task's acceptance checks before starting the nex
      - [x] Layout: Playwright checks 1440, 1180, 900 and 390px (stacks at 900px and below, as in the prototype)
 
 3. **Content schema**
-   - `content/components.json` with the catalogue from `docs/SIMULATION_SPEC.md`
-   - `content/problems/returns-policy-bot.json` following the 15-part template
-   - Zod schemas that validate both at build time
+   - [x] `content/components.json` with the catalogue from `docs/SIMULATION_SPEC.md`
+   - [x] `content/problems/returns-policy-bot.json` following the 15-part template
+   - [x] Zod schemas that validate both at build time (`packages/content`, run by `pnpm content:check` before every build and in CI)
+   - [x] Added: `content/levels.json`; JSON Schema files in `content/schema/` for editor autocomplete; the brief panel renders from the problem file; one static page per problem file
    - Done when: invalid content fails the build with a clear message
+     - [x] Checked by breaking the problem file: `pnpm build` stops and prints `file → field: reason` for every problem; 20 unit tests cover each kind of mistake
 
 4. **Simulation engine** (`packages/sim-engine`)
    - `analyze()`, `model()`, `trip()` (seeded), `score()`, `hints()`, as specified
