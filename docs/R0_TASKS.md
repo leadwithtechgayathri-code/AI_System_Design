@@ -10,7 +10,7 @@ Work in this order. Finish each task's acceptance checks before starting the nex
    - [x] GitHub Actions: lint, type-check, test on every push
    - Done when: `pnpm dev` serves a page and `pnpm test` passes in CI
      - [x] `pnpm dev` serves the page; lint, format, type-check, unit tests, build and Playwright pass locally
-     - [ ] `pnpm test` passes in CI (needs the GitHub remote and first push)
+     - [x] `pnpm test` passes in CI (GitHub Actions run 49468379516: all steps green)
 
 2. **Design tokens and shell**
    - Tokens from `CLAUDE.md` as CSS variables, light and dark, mapped in Tailwind
