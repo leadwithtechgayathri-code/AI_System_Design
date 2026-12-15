@@ -10,6 +10,7 @@ test("home page loads without console errors", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle("AI System Design Lab");
-  await expect(page.getByRole("heading", { level: 1, name: "AI System Design Lab" })).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("AI System Design Lab");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(errors).toEqual([]);
 });

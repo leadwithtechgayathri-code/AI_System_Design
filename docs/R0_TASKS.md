@@ -13,9 +13,12 @@ Work in this order. Finish each task's acceptance checks before starting the nex
      - [x] `pnpm test` passes in CI (GitHub Actions run 49468379516: all steps green)
 
 2. **Design tokens and shell**
-   - Tokens from `CLAUDE.md` as CSS variables, light and dark, mapped in Tailwind
-   - App shell: header with the 4-step progress bar, three-column workspace that stacks below 900px
+   - [x] Tokens from `CLAUDE.md` as CSS variables, light and dark, mapped in Tailwind
+   - [x] App shell: header with the 4-step progress bar, three-column workspace that stacks below 900px
+   - [x] Added: Light / Dark / System theme toggle in the header, remembered on the device
    - Done when: contrast checked for both themes; layout correct at 1440, 900 and 390px
+     - [x] Contrast: unit test checks every token pair in both themes (all AA); axe finds no serious issues in light or dark
+     - [x] Layout: Playwright checks 1440, 1180, 900 and 390px (stacks at 900px and below, as in the prototype)
 
 3. **Content schema**
    - `content/components.json` with the catalogue from `docs/SIMULATION_SPEC.md`
