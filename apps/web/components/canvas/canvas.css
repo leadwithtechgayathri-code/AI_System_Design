@@ -178,11 +178,14 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+  /* Fonts render a little wider on Linux; this keeps the longest name clear of the port. */
+  letter-spacing: -0.025em;
 }
 .lab-node-text small {
   font-size: 13px;
   color: var(--quiet);
   white-space: nowrap;
+  letter-spacing: -0.02em;
 }
 /* Small controls with full-size touch areas (::after extends the hit box to 44px). */
 .lab-tier,
