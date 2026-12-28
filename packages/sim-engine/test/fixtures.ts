@@ -7,6 +7,7 @@ import type { Sim } from "../src/types";
 const content = loadContent();
 export const catalogue = content.catalogue;
 export const problem = content.problems.find((p) => p.id === "returns-policy-bot")!;
+export const allProblems = content.problems;
 export const sim: Sim = { catalogue, problem };
 
 /** A reference design from the problem file. */

@@ -63,7 +63,9 @@ Work in this order. Finish each task's acceptance checks before starting the nex
      - [x] Playwright plays the whole guided run and reads 90 (dimensions 20, 16, 18, 15, 7, 3, 5); submit, review, back and try-again covered; axe clean on the review page
 
 8. **Second problem and checks**
-   - Add problem #3 "Why is my AI feature slow?" (L1, Fix) as content only, with no new code
-   - Playwright: solve both problems by mouse and by keyboard only; axe accessibility scan with no serious issues
-   - Deploy to a Vercel preview
+   - [x] Add problem #3 "Why is my AI feature slow?" (L1, Fix) as content only, with no new code (`content/problems/why-is-my-ai-feature-slow.json`; its reference numbers are checked by the engine tests)
+   - [x] Playwright: solve both problems by mouse and by keyboard only; axe accessibility scan with no serious issues
+   - [ ] Deploy to a Vercel preview (planned next)
    - Done when: the R0 gate holds (one problem runs end to end) and the preview link works
+     - [x] R0 gate: both problems run end to end (returns-policy bot scores 90, the slow-feature problem 93), in CI
+     - [ ] Preview link works

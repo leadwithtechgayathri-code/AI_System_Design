@@ -1,0 +1,464 @@
+{
+  "$schema": "../schema/problem.schema.json",
+
+  "id": "why-is-my-ai-feature-slow",
+  "title": "Why is my AI feature slow?",
+  "level": "L1",
+  "type": "Fix",
+  "minutes": 20,
+
+  "scenario": "StudyNest, a small homework-help app, added an AI tutor last month. About 1,000 students ask it one question a day. The answers are good, but each one takes about four seconds, and many students close the app before it replies. A teammate added a semantic cache last sprint to speed things up, but nothing got faster. Find out why, and fix it.",
+
+  "requirements": {
+    "functional": [
+      "Answer homework questions in the app's chat",
+      "Keep answers as good as they are today",
+      "Peak load of 2 requests a second (1,000 students a day, one question each)"
+    ],
+    "traffic": {
+      "usersPerDay": 1000,
+      "questionsPerUser": 1,
+      "monthlyRequests": 30000,
+      "peakRps": 2
+    },
+    "targets": [
+      {
+        "id": "avg",
+        "metric": "avg",
+        "label": "Average response",
+        "targetText": "Target: 1.5 s or less",
+        "op": "<=",
+        "value": 1500,
+        "format": "seconds",
+        "bar": { "kind": "linear", "max": 4000 }
+      },
+      {
+        "id": "cost",
+        "metric": "cost",
+        "label": "Monthly cost",
+        "targetText": "Target: ₹10,000 or less",
+        "op": "<=",
+        "value": 10000,
+        "format": "inr",
+        "bar": { "kind": "linear", "max": 15000 }
+      },
+      {
+        "id": "err",
+        "metric": "err",
+        "label": "Errors",
+        "targetText": "Target: under 1%",
+        "op": "<",
+        "value": 0.01,
+        "format": "percent",
+        "bar": { "kind": "linear", "max": 0.125, "offset": 0.02, "marker": 0.1 }
+      }
+    ]
+  },
+
+  "constraints": [
+    "The monthly bill must stay under ₹10,000",
+    "Change the design this week; the product stays the same"
+  ],
+
+  "engineerThinks": [
+    "Where does the time go in a single request?",
+    "Is every component on the board actually on the request path?",
+    "Does a short homework question need the biggest model?",
+    "What happens when the model provider is down?"
+  ],
+
+  "canvas": {
+    "start": {
+      "nodes": [
+        { "id": "c", "kind": "client", "x": 10, "y": 230 },
+        { "id": "a", "kind": "app", "x": 200, "y": 230 },
+        { "id": "k", "kind": "cache", "x": 390, "y": 380 },
+        { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 230 }
+      ],
+      "edges": [
+        ["c", "a"],
+        ["a", "l1"]
+      ]
+    },
+    "subtitles": { "client": "1,000 students a day", "app": "Node.js" },
+    "intro": {
+      "title": "The answers are right, but slow",
+      "text": "Students wait about four seconds for every answer. A cache was added last sprint, yet nothing got faster. Press Run simulation to find out why."
+    },
+    "resetMessage": "This is the design as it runs today. Press Run simulation to see where the time goes."
+  },
+
+  "palette": [
+    { "kind": "cache", "slot": [390, 350] },
+    { "kind": "llm", "tier": "small", "slot": [790, 330] },
+    { "kind": "llm", "tier": "large", "slot": [790, 140] },
+    { "kind": "router", "slot": [580, 350] },
+    { "kind": "lb", "slot": [105, 80] },
+    { "kind": "guard", "slot": [390, 80] },
+    { "kind": "mon", "slot": [580, 430] },
+    { "kind": "app", "slot": [200, 90] }
+  ],
+
+  "simulation": {
+    "stressTests": [
+      {
+        "id": "spike",
+        "label": "Exam-week spike ×10",
+        "description": "Exam week: traffic jumps from 2 to 20 requests a second.",
+        "trafficMultiplier": 10,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "spike"
+        },
+        "survived": [
+          { "text": "One app server copes with 20 requests a second; errors stayed at {errPct}%" }
+        ],
+        "failed": [
+          { "text": "The app server was overloaded and {errPctRounded}% of requests failed" }
+        ]
+      },
+      {
+        "id": "outage",
+        "label": "LLM provider outage",
+        "description": "The large model’s provider goes down for five minutes.",
+        "largeProviderDown": true,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "outage"
+        },
+        "survived": [
+          { "text": "The router fell back to the small model, so students still got answers" }
+        ],
+        "failed": [
+          {
+            "if": { "kind": "flag", "flag": "cache" },
+            "text": "Only cached answers survived; {errPctRounded}% of students got errors"
+          },
+          { "text": "Every request failed: the design depends on a single model provider" }
+        ]
+      },
+      {
+        "id": "inject",
+        "label": "Prompt-injection attack",
+        "description": "3 in 10 messages try to make the tutor write students’ essays for them.",
+        "maliciousShare": 0.3,
+        "surviveWhen": { "kind": "flag", "flag": "guard" },
+        "survived": [{ "text": "The guardrail blocked every malicious message" }],
+        "failed": [{ "text": "Malicious messages reached the model with nothing to stop them" }]
+      }
+    ],
+    "log": [
+      {
+        "if": { "kind": "flag", "flag": "cache" },
+        "tone": "ok",
+        "text": "Semantic cache answered {cacheHitPct}% of questions without calling the model"
+      },
+      {
+        "if": { "kind": "flag", "flag": "cache", "is": false },
+        "tone": "no",
+        "text": "No request passed through a cache: every question waited for the model"
+      },
+      {
+        "if": { "kind": "flag", "flag": "routerActive" },
+        "tone": "ok",
+        "text": "Model router sent {smallSharePct}% of questions to the small model"
+      },
+      {
+        "if": { "kind": "model", "is": "large" },
+        "tone": "no",
+        "text": "Every question went to the large model, about 3.6 s each"
+      },
+      {
+        "if": { "kind": "model", "is": "small" },
+        "tone": "ok",
+        "text": "A small model answered every question, about 1.1 s each"
+      },
+      {
+        "if": { "kind": "metric", "metric": "rho", "op": ">", "value": 0.85 },
+        "tone": "no",
+        "text": "App server at {loadPct}% of capacity"
+      },
+      {
+        "if": { "kind": "metric", "metric": "rho", "op": "<=", "value": 0.85 },
+        "tone": "ok",
+        "text": "App server at {loadPct}% of capacity, so it is not the bottleneck"
+      },
+      {
+        "if": { "kind": "flag", "flag": "guard" },
+        "tone": "ok",
+        "text": "Guardrail checked every message (+80 ms)"
+      }
+    ]
+  },
+
+  "pass": { "targetsWeight": 40, "rubricWeight": 0.6, "passScore": 70 },
+
+  "rubric": [
+    {
+      "id": "requirements-fit",
+      "label": "Requirements fit",
+      "max": 25,
+      "rules": [{ "kind": "targetsShare", "points": 25 }]
+    },
+    {
+      "id": "speed",
+      "label": "Finding the slow part",
+      "max": 25,
+      "rules": [
+        { "kind": "when", "if": { "kind": "flag", "flag": "cache" }, "points": 10 },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "any",
+            "of": [
+              { "kind": "model", "is": "small" },
+              { "kind": "flag", "flag": "routerActive" }
+            ]
+          },
+          "points": 10
+        },
+        { "kind": "when", "if": { "kind": "target", "target": "avg" }, "points": 5 }
+      ]
+    },
+    {
+      "id": "cost",
+      "label": "Cost efficiency",
+      "max": 15,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": { "kind": "metric", "metric": "cost", "op": "<=", "value": 6000 },
+              "points": 15
+            },
+            {
+              "if": { "kind": "metric", "metric": "cost", "op": "<=", "value": 10000 },
+              "points": 10
+            }
+          ],
+          "else": 3
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture soundness",
+      "max": 15,
+      "rules": [
+        { "kind": "fixed", "points": 10 },
+        { "kind": "when", "if": { "kind": "flag", "flag": "mon" }, "points": 5 }
+      ]
+    },
+    {
+      "id": "reliability",
+      "label": "Safety and reliability",
+      "max": 10,
+      "rules": [
+        { "kind": "when", "if": { "kind": "scenario", "scenario": "outage" }, "points": 5 },
+        { "kind": "when", "if": { "kind": "scenario", "scenario": "spike" }, "points": 3 },
+        { "kind": "when", "if": { "kind": "flag", "flag": "guard" }, "points": 2 }
+      ]
+    },
+    {
+      "id": "justification",
+      "label": "Justification",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            { "if": { "kind": "notes", "minLength": 60 }, "points": 10 },
+            { "if": { "kind": "notes", "minLength": 1 }, "points": 5 }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "hints": {
+    "max": 3,
+    "fallback": "where",
+    "items": [
+      {
+        "id": "where",
+        "title": "Where does the time go?",
+        "text": "Read the run log. The app server adds about 65 ms; the large model takes about 3.6 s for every answer. Speed up the slow part, not the fast one.",
+        "when": { "kind": "target", "target": "avg", "met": false }
+      },
+      {
+        "id": "cache",
+        "title": "Is the cache doing anything?",
+        "text": "The cache is on the board, but no request passes through it, so it costs ₹2,000 a month and saves nothing. Put it between the app server and the model.",
+        "when": { "kind": "flag", "flag": "cache", "is": false }
+      },
+      {
+        "id": "model",
+        "title": "Does a homework question need the biggest model?",
+        "text": "Most questions are short. A small model answers them in about a second for a tenth of the price. Switch the model to small, or add a router that sends only hard questions to the large one.",
+        "when": { "kind": "model", "is": "large" }
+      }
+    ]
+  },
+
+  "reference": {
+    "rows": [
+      { "label": "App server", "yours": true },
+      {
+        "label": "Semantic cache on the request path",
+        "yours": { "kind": "flag", "flag": "cache" }
+      },
+      {
+        "label": "Small model, or a router with both sizes",
+        "yours": {
+          "kind": "any",
+          "of": [
+            { "kind": "model", "is": "small" },
+            { "kind": "flag", "flag": "routerActive" }
+          ]
+        }
+      },
+      { "label": "Monitoring", "yours": { "kind": "flag", "flag": "mon" } }
+    ],
+    "note": "Several designs pass. A router keeps the large model for hard questions and gives a fallback when the provider is down; a small model alone is cheaper but has no fallback.",
+    "designs": [
+      {
+        "id": "start",
+        "label": "Starting design (cache not wired in)",
+        "design": {
+          "nodes": [
+            { "id": "c", "kind": "client", "x": 10, "y": 230 },
+            { "id": "a", "kind": "app", "x": 200, "y": 230 },
+            { "id": "k", "kind": "cache", "x": 390, "y": 380 },
+            { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 230 }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          { "scenario": "normal", "expect": { "avgSeconds": 3.7, "cost": 11000, "errPct": 0.2 } },
+          { "scenario": "spike", "expect": { "errBelowPct": 1 } }
+        ]
+      },
+      {
+        "id": "cache-small",
+        "label": "Cache on the path, small model",
+        "design": {
+          "nodes": [
+            { "id": "c", "kind": "client", "x": 10, "y": 230 },
+            { "id": "a", "kind": "app", "x": 200, "y": 230 },
+            { "id": "k", "kind": "cache", "x": 390, "y": 380 },
+            { "id": "l1", "kind": "llm", "tier": "small", "x": 790, "y": 230 }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "k"],
+            ["k", "l1"]
+          ]
+        },
+        "cases": [
+          { "scenario": "normal", "expect": { "avgSeconds": 0.8, "cost": 4085, "errPct": 0.2 } },
+          {
+            "scenario": "normal",
+            "notes": "The cache was off the request path; I wired it in and switched to a small model for short questions.",
+            "expect": { "score": 93 }
+          }
+        ]
+      },
+      {
+        "id": "cache-router",
+        "label": "Cache on the path, router with both models",
+        "design": {
+          "nodes": [
+            { "id": "c", "kind": "client", "x": 10, "y": 230 },
+            { "id": "a", "kind": "app", "x": 200, "y": 230 },
+            { "id": "k", "kind": "cache", "x": 390, "y": 380 },
+            { "id": "r", "kind": "router", "x": 580, "y": 350 },
+            { "id": "s1", "kind": "llm", "tier": "small", "x": 790, "y": 330 },
+            { "id": "l1", "kind": "llm", "tier": "large", "x": 790, "y": 140 }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "k"],
+            ["k", "r"],
+            ["r", "s1"],
+            ["r", "l1"]
+          ]
+        },
+        "cases": [
+          { "scenario": "normal", "expect": { "avgSeconds": 1.3, "cost": 5872, "errPct": 0.2 } },
+          { "scenario": "outage", "expect": { "errBelowPct": 1 } }
+        ]
+      }
+    ]
+  },
+
+  "debrief": {
+    "passHeadline": "Passed: fast enough, and still affordable",
+    "failHeadline": "Not yet: students are still waiting",
+    "works": [
+      {
+        "if": { "kind": "flag", "flag": "cache" },
+        "text": "The cache now sits on the request path, so repeat questions never wait for the model."
+      },
+      {
+        "if": { "kind": "model", "is": "small" },
+        "text": "A small model answers short questions in about a second, at a tenth of the large model’s price."
+      },
+      {
+        "if": { "kind": "flag", "flag": "routerActive" },
+        "text": "The router sends easy questions to the small model and keeps the large one for hard questions, with a fallback in an outage."
+      },
+      {
+        "if": { "kind": "flag", "flag": "mon" },
+        "text": "Monitoring will show if response times creep up again."
+      }
+    ],
+    "worksFallback": "The design answers every question.",
+    "gaps": [
+      {
+        "if": { "kind": "flag", "flag": "cache", "is": false },
+        "text": "The cache is still off the request path: you pay for it and it saves nothing."
+      },
+      {
+        "if": { "kind": "model", "is": "large" },
+        "text": "Every question still goes to the large model, which is the slow part."
+      },
+      {
+        "if": { "kind": "scenario", "scenario": "outage", "survived": false },
+        "text": "With one model provider, an outage stops every answer that is not cached."
+      },
+      {
+        "if": { "kind": "not", "of": { "kind": "notes", "minLength": 60 } },
+        "text": "Your notes are short. Say what was slow and why your change fixes it."
+      }
+    ],
+    "senior": [
+      {
+        "text": "Measure before you change things: log how long each step of a request takes, and fix the slowest step first."
+      },
+      {
+        "text": "Check a small sample of answers from the small model against the large one before switching everyone over."
+      }
+    ],
+    "followUp": [
+      {
+        "if": { "kind": "model", "is": "small" },
+        "text": "A student asks a hard question the small model gets wrong. How would you notice, and what would you change?"
+      },
+      {
+        "text": "Your design is fast today. What would you add so you notice the next time it slows down?"
+      }
+    ]
+  },
+
+  "variants": []
+}

@@ -29,11 +29,8 @@ export function ReviewPage({
   const lab = useLab();
   const { problem, catalogue, flow, sim } = lab;
   const heading = useRef<HTMLHeadingElement>(null);
-  const passedIds = useSyncExternalStore(
-    sessionProgress.subscribe,
-    sessionProgress.passed,
-    sessionProgress.passed,
-  );
+  // Re-render when a problem is passed elsewhere in the session.
+  useSyncExternalStore(sessionProgress.subscribe, sessionProgress.version, sessionProgress.version);
   // Next frame: closing the submit dialog first returns focus to its opener.
   useEffect(() => {
     const id = requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
@@ -43,6 +40,7 @@ export function ReviewPage({
 
   const { result: r, notes } = flow.review;
   const level = levels.find((l) => l.id === problem.level)!;
+  const passedHere = sessionProgress.passedIn(level.id);
   const next = levels[levels.indexOf(level) + 1];
   const rubricShare = Math.round(
     problem.pass.rubricWeight * problem.rubric.reduce((t, d) => t + d.max, 0),
@@ -89,9 +87,9 @@ export function ReviewPage({
             <div className="lab-dim">
               <span>Problems passed</span>
               <b data-progress>
-                {passedIds.size} / {level.pass.of}
+                {passedHere} / {level.pass.of}
               </b>
-              <Bar share={passedIds.size / level.pass.of} neutral />
+              <Bar share={passedHere / level.pass.of} neutral />
             </div>
             <p className="mt-1.5 text-sm text-quiet">
               Pass {level.pass.problems} problems and the capstone to reach{" "}

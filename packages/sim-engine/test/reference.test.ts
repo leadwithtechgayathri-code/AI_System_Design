@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { run, score, stressTest, targets } from "../src/index";
-import { ctx, problem, reference, sim } from "./fixtures";
+import { allProblems, catalogue, ctx, reference } from "./fixtures";
 
 const summary = (id: string, scenario: "normal" | "spike" = "normal") => {
   const m = ctx(reference(id)).metrics(scenario);
@@ -54,24 +54,27 @@ describe("reference cases from docs/SIMULATION_SPEC.md", () => {
   });
 });
 
-// The same cases, read from the problem file's reference designs (part 13).
-describe("reference designs in the problem file", () => {
-  for (const ref of problem.reference.designs) {
-    for (const c of ref.cases) {
-      it(`${ref.label} · ${c.scenario}`, () => {
-        const result = run(sim, ref.design, c.scenario, c.notes);
-        expect(result.ok).toBe(true);
-        if (!result.ok) return;
-        const { metrics, context } = result;
-        const e = c.expect;
-        if (e.avgSeconds !== undefined)
-          expect(Number((metrics.avg / 1000).toFixed(1))).toBe(e.avgSeconds);
-        if (e.cost !== undefined) expect(Math.round(metrics.cost)).toBe(e.cost);
-        if (e.hall !== undefined) expect(metrics.hall).toBe(e.hall);
-        if (e.errPct !== undefined) expect(Number((metrics.err * 100).toFixed(1))).toBe(e.errPct);
-        if (e.errBelowPct !== undefined) expect(metrics.err * 100).toBeLessThan(e.errBelowPct);
-        if (e.score !== undefined) expect(score(context).score).toBe(e.score);
-      });
+// The same cases, read from every problem file's reference designs (part 13).
+for (const p of allProblems) {
+  describe(`reference designs in ${p.id}.json`, () => {
+    const s = { catalogue, problem: p };
+    for (const ref of p.reference.designs) {
+      for (const c of ref.cases) {
+        it(`${ref.label} · ${c.scenario}`, () => {
+          const result = run(s, ref.design, c.scenario, c.notes);
+          expect(result.ok).toBe(true);
+          if (!result.ok) return;
+          const { metrics, context } = result;
+          const e = c.expect;
+          if (e.avgSeconds !== undefined)
+            expect(Number((metrics.avg / 1000).toFixed(1))).toBe(e.avgSeconds);
+          if (e.cost !== undefined) expect(Math.round(metrics.cost)).toBe(e.cost);
+          if (e.hall !== undefined) expect(metrics.hall).toBe(e.hall);
+          if (e.errPct !== undefined) expect(Number((metrics.err * 100).toFixed(1))).toBe(e.errPct);
+          if (e.errBelowPct !== undefined) expect(metrics.err * 100).toBeLessThan(e.errBelowPct);
+          if (e.score !== undefined) expect(score(context).score).toBe(e.score);
+        });
+      }
     }
-  }
-});
+  });
+}

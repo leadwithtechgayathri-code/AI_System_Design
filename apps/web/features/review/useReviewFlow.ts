@@ -46,11 +46,11 @@ export function useReviewFlow({ problem, design, sim, say, setStep }: Args): Rev
       const result = await sim.review(design, notes.trim());
       setSubmitOpen(false);
       if (!result) return;
-      if (result.pass) sessionProgress.record(problem.id);
+      if (result.pass) sessionProgress.record(problem.id, problem.level);
       setReview({ result, notes: notes.trim() });
       setStep("review");
     },
-    [sim, design, problem.id, setStep],
+    [sim, design, problem.id, problem.level, setStep],
   );
 
   return {
