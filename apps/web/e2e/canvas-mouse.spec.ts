@@ -144,17 +144,20 @@ test("every component's name and subtitle fit inside it", async ({ page }) => {
     .evaluateAll((b) => b.map((x) => x.getAttribute("aria-label")!))) {
     await page.getByRole("button", { name }).click();
   }
-  const overflowing = await page
-    .locator(".lab-node-text > *")
-    .evaluateAll((els) =>
-      els
-        .filter(
-          (e) =>
-            e.scrollWidth > e.clientWidth + 1 ||
-            e.getBoundingClientRect().right >
-              e.closest(".lab-node")!.querySelector(".lab-port")!.getBoundingClientRect().left + 1,
-        )
-        .map((e) => e.textContent),
-    );
+  // Measure with the real font: before it loads, the browser lays text out in a wider fallback.
+  await page.evaluate(() => document.fonts.ready);
+  const overflowing = await page.locator(".lab-node-text > *").evaluateAll((els) =>
+    els.flatMap((e) => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      const port = e.closest(".lab-node")!.querySelector(".lab-port")!.getBoundingClientRect();
+      const gap = port.left - range.getBoundingClientRect().right;
+      return gap < 0
+        ? [
+            `${e.textContent} (${gap.toFixed(1)}px, ${getComputedStyle(e).fontFamily.split(",")[0]})`,
+          ]
+        : [];
+    }),
+  );
   expect(overflowing).toEqual([]);
 });
