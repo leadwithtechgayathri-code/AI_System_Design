@@ -46,11 +46,13 @@ Work in this order. Finish each task's acceptance checks before starting the nex
      - [x] Playwright suites for mouse (13), touch on a phone (7) and keyboard only (9); axe clean in both themes; layout at 1440, 900 and 390px
 
 6. **Run simulation and animation**
-   - Engine runs in a Web Worker; results feed the targets panel (count-up values, bars, Met/Missed badges), the cost breakdown and the run log
-   - Packet animation along edge paths, node reactions, live bar with counters and the response-time chart, as in the spec
-   - Stress tests: spike, outage, injection
-   - Reduced motion: results without animation
+   - [x] Engine runs in a Web Worker; results feed the targets panel (count-up values, bars, Met/Missed badges), the cost breakdown and the run log
+   - [x] Packet animation along edge paths, node reactions, live bar with counters and the response-time chart, as in the spec
+   - [x] Stress tests: spike, outage, injection
+   - [x] Reduced motion: results without animation
+   - [x] Added: editing locked while a run plays; component states (load, overloaded, provider down) cleared on the next edit
    - Done when: the three reference designs give the spec's numbers on screen
+     - [x] Playwright builds each design through the UI and reads 3.7 s / ₹1,14,000 / High / 0.2%, 2.6 s / ₹95,250 / Low / 0.2% and 1.4 s / ₹41,696 / Low / 0.2%; stress tests, invalid design, lock and reduced motion covered
 
 7. **Guidance, hints and review**
    - Guidance bar with step label; three tiered hints chosen by the missed targets

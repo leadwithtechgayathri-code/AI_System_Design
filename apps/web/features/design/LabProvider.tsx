@@ -1,6 +1,8 @@
 "use client";
 
 import type { Catalogue, ComponentKind, LlmTier, Problem } from "@lab/content";
+import { nodeStatuses, type NodeStatus } from "@/features/sim/status";
+import { useSimRunner, type SimState } from "@/features/sim/useSimRunner";
 import {
   createContext,
   useCallback,
@@ -62,6 +64,14 @@ type Lab = {
   undo(): void;
   reset(): void;
   clearFocus(): void;
+  /** Simulation runs, results and the live tally. */
+  sim: SimState;
+  /** True while a simulation runs: editing is locked. */
+  locked: boolean;
+  /** How a component looks after the last run, while the design is unchanged since. */
+  status(id: string): NodeStatus | undefined;
+  /** Whether a wire carried requests in the last run (design unchanged since). */
+  isLive(from: string, to: string): boolean;
 };
 
 const LabContext = createContext<Lab | null>(null);
@@ -87,6 +97,18 @@ export function LabProvider({
   const [linkFrom, setLinkFrom] = useState<string | null>(null);
   const [lastEdge, setLastEdge] = useState<string | null>(null);
   const [focusNew, setFocusNew] = useState(false);
+
+  const onStart = useCallback(() => {
+    setLinkFrom(null);
+    dispatch({ type: "step", step: "simulate" });
+  }, []);
+  const sim = useSimRunner({ catalogue, problem, design: state.design, say: setMessage, onStart });
+  const current = sim.last && sim.last.design === state.design ? sim.last : null;
+  const statuses = useMemo(
+    () => (current ? nodeStatuses(current.run, current.design) : null),
+    [current],
+  );
+  const live = useMemo(() => new Set(current?.run.onPath ?? []), [current]);
 
   const label = useCallback(
     (id: string) => {
@@ -168,6 +190,10 @@ export function LabProvider({
     clearFocus() {
       setFocusNew(false);
     },
+    sim,
+    locked: sim.running !== null,
+    status: (id) => statuses?.get(id),
+    isLive: (from, to) => live.has(from) && live.has(to),
   };
 
   return <LabContext.Provider value={lab}>{children}</LabContext.Provider>;

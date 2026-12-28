@@ -14,7 +14,13 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // A typical laptop; layout tests set their own sizes.
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
+  ],
   webServer: {
     command: isCI ? "pnpm build && pnpm start" : "pnpm dev",
     url: `http://localhost:${port}`,

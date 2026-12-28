@@ -1,0 +1,440 @@
+/* Simulation: live bar, packets, component states and the results panel (prototype look). */
+
+.lab-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.lab-btn-primary:hover {
+  color: var(--on-accent);
+  filter: brightness(1.07);
+}
+.lab-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.lab-btn:disabled:hover {
+  border-color: var(--line);
+  color: inherit;
+}
+.lab-btn-primary:disabled:hover {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  filter: none;
+}
+.lab-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--line);
+}
+@media (max-width: 900px) {
+  .lab-sep {
+    display: none;
+  }
+}
+.lab-pal:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Live bar */
+.lab-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--quiet);
+  font-size: 13px;
+}
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lab-legend svg {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  overflow: visible;
+}
+.lab-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-left: auto;
+}
+.lab-counts b {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-counts .is-good b {
+  color: var(--good);
+}
+.lab-counts .is-bad b {
+  color: var(--bad);
+}
+.lab-spark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lab-spark svg {
+  display: block;
+  width: 160px;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+.lab-spark-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.lab-spark-target {
+  stroke: var(--ink);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.lab-spark-area {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+@media (max-width: 900px) {
+  .lab-counts {
+    margin-left: 0;
+  }
+}
+
+/* Packets: shapes differ, not only colours. */
+.lab-sim-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.lab-pk-q {
+  fill: var(--accent);
+}
+.lab-pk-trail {
+  fill: var(--accent);
+}
+.lab-pk-a {
+  fill: var(--surface);
+  stroke: var(--good);
+  stroke-width: 2.5;
+}
+.lab-pk-fail {
+  fill: var(--bad);
+}
+.lab-pk-x {
+  fill: var(--warn);
+}
+.lab-ping {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lab-ping 0.65s ease-out forwards;
+}
+.lab-ping.good {
+  stroke: var(--good);
+}
+.lab-ping.bad {
+  stroke: var(--bad);
+}
+@keyframes lab-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+.lab-float {
+  font: 600 14px var(--font-sans);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  animation: lab-rise 1.1s ease-out forwards;
+}
+.lab-float.good {
+  fill: var(--good);
+}
+.lab-float.bad {
+  fill: var(--bad);
+}
+.lab-float.brand {
+  fill: var(--brand);
+}
+@keyframes lab-rise {
+  0% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+}
+
+/* Component states after a run: border, plus icon and words below. */
+.lab-node.is-ok {
+  border-color: var(--good);
+}
+.lab-node.is-hot {
+  border-color: var(--warn);
+  border-width: 2.5px;
+}
+.lab-node.is-down {
+  border-color: var(--bad);
+  border-width: 2.5px;
+  border-style: dashed;
+  animation: lab-shake 0.45s ease-in-out;
+}
+.lab-node.is-down .lab-node-icon {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.lab-node.is-heat {
+  animation: lab-heat 1s ease-in-out infinite alternate;
+}
+@keyframes lab-shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+@keyframes lab-heat {
+  from {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--bad) 25%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--bad) 10%, transparent);
+  }
+}
+.lab-node-status {
+  position: absolute;
+  right: 0;
+  bottom: -24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--good);
+}
+.is-hot .lab-node-status {
+  color: var(--warn);
+}
+.is-down .lab-node-status {
+  color: var(--bad);
+}
+.lab-node.is-busy .lab-node-icon {
+  position: relative;
+}
+.lab-node.is-busy .lab-node-icon::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2.5px solid transparent;
+  border-top-color: var(--accent);
+  border-right-color: var(--accent);
+  border-radius: 12px;
+  animation: lab-spin 0.8s linear infinite;
+}
+@keyframes lab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wires that carried requests */
+.lab-wire.is-live {
+  stroke: var(--brand);
+  stroke-width: 2.5;
+}
+.lab-arrow.is-live {
+  fill: var(--brand);
+}
+.lab-wire-flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: lab-flow 0.7s linear infinite;
+}
+@keyframes lab-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.lab-stage.is-locked .react-flow__node,
+.lab-stage.is-locked .lab-wire-hit {
+  pointer-events: none;
+}
+
+/* Results panel */
+.lab-status-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-target {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lab-target-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab-target-label {
+  font-size: 15px;
+  font-weight: 500;
+}
+.lab-target-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lab-target-row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.lab-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lab-badge.is-good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.lab-badge.is-bad {
+  background: color-mix(in srgb, var(--bad) 13%, transparent);
+  color: var(--bad);
+}
+.lab-bar {
+  position: relative;
+  height: 8px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.lab-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--wire);
+  transition: width 0.8s;
+}
+.lab-bar i.is-good {
+  background: var(--good);
+}
+.lab-bar i.is-bad {
+  background: var(--bad);
+}
+.lab-bar em {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: var(--ink);
+}
+.lab-stress {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+}
+.lab-stress em {
+  color: var(--quiet);
+  font-size: 13px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.lab-stress em.is-good {
+  color: var(--good);
+}
+.lab-stress em.is-bad {
+  color: var(--bad);
+}
+.lab-kv div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 15px;
+}
+.lab-kv dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lab-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-log li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 14px;
+}
+.lab-log li .lab-status-icon {
+  margin-top: 3px;
+  color: var(--quiet);
+}
+.lab-log li.is-ok .lab-status-icon {
+  color: var(--good);
+}
+.lab-log li.is-no .lab-status-icon {
+  color: var(--bad);
+}

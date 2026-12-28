@@ -11,18 +11,21 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/base.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { NODE } from "@/features/design/board";
+import { BOARD, NODE } from "@/features/design/board";
 import { useLab } from "@/features/design/LabProvider";
 import { ComponentNode, type ComponentNodeType } from "./ComponentNode";
+import { SimLayer } from "./SimLayer";
 import { useBoardFit } from "./useBoardFit";
 import { WireEdge } from "./WireEdge";
 import "./canvas.css";
+import "@/components/results/results.css";
 
 const nodeTypes = { component: ComponentNode };
 const edgeTypes = { wire: WireEdge };
+/** The board; React Flow keeps each whole component inside it (so x ≤ 960 − 160). */
 const EXTENT: [[number, number], [number, number]] = [
   [0, 0],
-  [960 - NODE.width, 520 - NODE.height],
+  [BOARD.width, BOARD.height],
 ];
 
 /** Connection points declared up front, so wires draw on first render (the wire path is our own). */
@@ -119,7 +122,7 @@ export function DesignCanvas() {
       role="group"
       aria-label="Design canvas"
       aria-describedby="canvas-help"
-      className={`lab-stage stage-grid${fit?.narrow ? " is-narrow" : ""}`}
+      className={`lab-stage stage-grid${fit?.narrow ? " is-narrow" : ""}${lab.locked ? " is-locked" : ""}`}
       style={fit?.narrow ? { height: fit.height } : undefined}
     >
       {fit && (
@@ -139,6 +142,7 @@ export function DesignCanvas() {
               lab.dispatch({ type: "dragStart" });
             }}
             onNodeDragStop={() => lab.dispatch({ type: "dragEnd", moved: moved.current })}
+            nodesDraggable={!lab.locked}
             onNodeClick={(e, node) => {
               // The port, × and size buttons have their own jobs, and the click that follows a tap on
               // a port can land on its own component: only another component's body finishes a link.
@@ -146,7 +150,7 @@ export function DesignCanvas() {
                 lab.finishLink(node.id);
               }
             }}
-            onEdgeClick={(_, edge) => lab.disconnect(edge.source, edge.target)}
+            onEdgeClick={(_, edge) => !lab.locked && lab.disconnect(edge.source, edge.target)}
             onPaneClick={(e) => {
               // Only a click that starts and ends on the empty canvas cancels a connection.
               if (!pressOnNode.current && !(e.target as Element).closest(".react-flow__node"))
@@ -169,6 +173,7 @@ export function DesignCanvas() {
             autoPanOnNodeDrag={false}
             nodeDragThreshold={3}
           >
+            <SimLayer />
             {source && pointer?.from === source.id && (
               <ViewportPortal>
                 <svg className="lab-link-line" width="1" height="1" aria-hidden="true">
@@ -196,6 +201,17 @@ export function DesignCanvas() {
             orient="auto"
           >
             <path d="M0 0L10 5L0 10z" className="lab-arrow" />
+          </marker>
+          <marker
+            id="lab-arrow-live"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0L10 5L0 10z" className="lab-arrow is-live" />
           </marker>
         </defs>
       </svg>

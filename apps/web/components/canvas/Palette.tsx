@@ -72,6 +72,7 @@ export function Palette() {
             type="button"
             className="lab-pal"
             aria-label={`Add ${label}`}
+            disabled={lab.locked}
             onPointerDown={(e: PointerEvent) => {
               if (e.button === 0)
                 press.current = { kind, tier, x: e.clientX, y: e.clientY, dragging: false };

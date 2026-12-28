@@ -28,6 +28,7 @@ export function Connections() {
             <button
               type="button"
               className="lab-btn lab-btn-small"
+              disabled={lab.locked}
               aria-label={`Remove connection from ${label(a)} to ${label(b)}`}
               onClick={() => {
                 lab.disconnect(a, b);

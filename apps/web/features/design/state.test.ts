@@ -145,6 +145,12 @@ describe("design state", () => {
     expect(apply(s, { type: "undo" })).toBe(s);
   });
 
+  it("moves to a step without touching the design or history", () => {
+    const s = apply(start(), { type: "add", kind: "mon" });
+    const sim = apply(s, { type: "step", step: "simulate" });
+    expect([sim.step, sim.design, sim.history]).toEqual(["simulate", s.design, s.history]);
+  });
+
   it("resets to the starting canvas and clears the history", () => {
     const s = apply(start(), { type: "add", kind: "mon" }, { type: "remove", id: "a" });
     const reset = apply(s, { type: "reset", start: problem.canvas.start });

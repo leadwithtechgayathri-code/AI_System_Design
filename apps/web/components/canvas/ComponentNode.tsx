@@ -5,6 +5,7 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { componentDef, nodeLabel, nodeSubtitle } from "@/features/design/labels";
 import { useLab } from "@/features/design/LabProvider";
+import { StatusIcon, WarnIcon } from "@/components/results/StatusIcon";
 import { ComponentIcon } from "./icons";
 
 export type ComponentNodeType = Node<{ design: DesignNode; isNew: boolean }, "component">;
@@ -37,8 +38,10 @@ export function ComponentNode({ data }: NodeProps<ComponentNodeType>) {
     }
   }, [focusId, n.id, clearFocus]);
 
+  const status = lab.status(n.id);
+
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.target !== e.currentTarget) return;
+    if (e.target !== e.currentTarget || lab.locked) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       // Enter again on the source cancels, as in the prototype.
@@ -59,6 +62,7 @@ export function ComponentNode({ data }: NodeProps<ComponentNodeType>) {
   function onPortDown(e: PointerEvent<HTMLSpanElement>) {
     e.stopPropagation();
     e.preventDefault();
+    if (lab.locked) return;
     lab.startLink(n.id);
     const up = (ev: globalThis.PointerEvent) => {
       const target = nodeAt(ev.clientX, ev.clientY);
@@ -75,7 +79,7 @@ export function ComponentNode({ data }: NodeProps<ComponentNodeType>) {
       role="group"
       aria-label={isSource ? `${label}, connecting from here` : label}
       data-node-id={n.id}
-      className={`lab-node${isSource ? " is-source" : ""}${data.isNew ? " is-new" : ""}`}
+      className={`lab-node${isSource ? " is-source" : ""}${data.isNew ? " is-new" : ""}${status ? ` is-${status.tone}` : ""}${status?.heat ? " is-heat" : ""}`}
       onKeyDown={onKeyDown}
     >
       <Handle type="target" position={Position.Left} isConnectable={false} className="lab-handle" />
@@ -88,6 +92,7 @@ export function ComponentNode({ data }: NodeProps<ComponentNodeType>) {
           <button
             type="button"
             className="nodrag lab-tier"
+            disabled={lab.locked}
             aria-label={`${n.tier === "large" ? "Large model" : "Small model"}, switch to ${n.tier === "large" ? "small" : "large"}`}
             onClick={() => lab.dispatch({ type: "toggleTier", id: n.id })}
           >
@@ -102,6 +107,7 @@ export function ComponentNode({ data }: NodeProps<ComponentNodeType>) {
           type="button"
           className="nodrag lab-del"
           aria-label={`Remove ${label}`}
+          disabled={lab.locked}
           onClick={() => lab.remove(n.id)}
         >
           ×
@@ -113,6 +119,12 @@ export function ComponentNode({ data }: NodeProps<ComponentNodeType>) {
         title="Drag to another component to connect"
         onPointerDown={onPortDown}
       />
+      {status?.text && (
+        <span className="lab-node-status">
+          {status.warn ? <WarnIcon /> : <StatusIcon kind="ok" />}
+          {status.text}
+        </span>
+      )}
       <Handle
         type="source"
         position={Position.Right}

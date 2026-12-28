@@ -293,11 +293,17 @@
 .lab-arrow {
   fill: var(--wire);
 }
-/* The overlay holding the connection line must never catch clicks meant for components. */
+/* The overlay holding the connection line and packets sits at the board's origin and never
+   catches clicks meant for components. */
 .lab-stage .react-flow__viewport-portal {
+  position: absolute;
+  top: 0;
+  left: 0;
   pointer-events: none;
 }
 .lab-link-line {
+  top: 0;
+  left: 0;
   position: absolute;
   overflow: visible;
   pointer-events: none;

@@ -33,7 +33,8 @@ export type DesignAction =
   | { type: "dragEnd"; moved: boolean }
   | { type: "nudge"; id: string; dx: number; dy: number }
   | { type: "undo" }
-  | { type: "reset"; start: Design };
+  | { type: "reset"; start: Design }
+  | { type: "step"; step: StepId };
 
 export function initialState(problem: Problem): DesignState {
   return { design: structuredClone(problem.canvas.start), history: [], step: "brief", seq: 1 };
@@ -189,6 +190,8 @@ export function designReducer(problem: Problem) {
           step: "design",
           nudging: undefined,
         };
+      case "step":
+        return { ...state, step: action.step };
     }
   };
 }
