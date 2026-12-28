@@ -5,7 +5,15 @@ import { useLab } from "@/features/design/LabProvider";
 
 /** Guidance bar: what just happened and what to do next. Announced to screen readers. */
 export function Coach() {
-  const { message, state } = useLab();
+  const { message, state, flow, canSubmit, guiding, locked } = useLab();
+  const action =
+    guiding || locked
+      ? null
+      : message.action === "hint" && flow.hintsLeft > 0
+        ? { label: "Take a hint", run: () => void flow.takeHint() }
+        : message.action === "submit" && canSubmit
+          ? { label: "Submit for review", run: flow.openSubmit }
+          : null;
   const index = STEPS.findIndex((s) => s.id === state.step);
   return (
     <div className="lab-coach" role="status" aria-live="polite">
@@ -22,6 +30,11 @@ export function Coach() {
         <b>{message.title}</b>
         {message.text && <p>{message.text}</p>}
       </div>
+      {action && (
+        <button type="button" className="lab-btn lab-coach-action" onClick={action.run}>
+          {action.label}
+        </button>
+      )}
     </div>
   );
 }

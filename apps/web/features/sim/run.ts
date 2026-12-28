@@ -3,6 +3,10 @@ import {
   analyze,
   Context,
   createRng,
+  nextHint,
+  score,
+  type Hint,
+  type Review,
   runLog,
   stressTest,
   targets,
@@ -60,4 +64,15 @@ export function simulateRun(sim: Sim, { design, scenario, seed }: RunRequest): R
     flags: { ...analysis.flags },
     trips: Array.from({ length: tripCount(sim, scenario) }, () => trip(ctx, scenario, rng)),
   };
+}
+
+/** The next hint for a design, or null once the limit is reached. */
+export function hintFor(sim: Sim, design: Design, given: string[]): Hint | null {
+  return nextHint(new Context(sim, analyze(design)), given);
+}
+
+/** The design review, or null for a design that cannot run. */
+export function reviewFor(sim: Sim, design: Design, notes: string): Review | null {
+  const analysis = analyze(design);
+  return analysis.valid ? score(new Context(sim, analysis, notes)) : null;
 }

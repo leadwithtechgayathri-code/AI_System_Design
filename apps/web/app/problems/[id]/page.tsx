@@ -24,6 +24,7 @@ export default async function ProblemPage({ params }: Props) {
     <ProblemWorkspace
       catalogue={content().catalogue}
       problem={problem}
+      levels={content().levels.levels}
       brief={
         <Brief problem={problem} levelLabel={levelLabel(problem.level)} titleId="problem-title" />
       }

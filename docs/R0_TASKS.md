@@ -55,10 +55,12 @@ Work in this order. Finish each task's acceptance checks before starting the nex
      - [x] Playwright builds each design through the UI and reads 3.7 s / ₹1,14,000 / High / 0.2%, 2.6 s / ₹95,250 / Low / 0.2% and 1.4 s / ₹41,696 / Low / 0.2%; stress tests, invalid design, lock and reduced motion covered
 
 7. **Guidance, hints and review**
-   - Guidance bar with step label; three tiered hints chosen by the missed targets
-   - Submit dialog with notes; review page (score ring, dimension scores, feedback, follow-up question, reference comparison, level progress)
-   - Guided run with the on-screen pointer, as in the prototype
+   - [x] Guidance bar with step label; three tiered hints chosen by the missed targets ("Take a hint" and "Submit for review" offered in the bar)
+   - [x] Submit dialog with notes; review page (score ring, dimension scores, feedback, follow-up question, reference comparison, level progress)
+   - [x] Guided run with the on-screen pointer, as in the prototype; its script is content (`guidedRun` in the problem file)
+   - [x] Added: hints and reviews computed in the worker; level pass rule in `content/levels.json`; progress counted for the session (memory only)
    - Done when: the guided run ends with a score of 90
+     - [x] Playwright plays the whole guided run and reads 90 (dimensions 20, 16, 18, 15, 7, 3, 5); submit, review, back and try-again covered; axe clean on the review page
 
 8. **Second problem and checks**
    - Add problem #3 "Why is my AI feature slow?" (L1, Fix) as content only, with no new code

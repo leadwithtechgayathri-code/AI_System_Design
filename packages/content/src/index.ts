@@ -5,4 +5,5 @@ export * from "./schema/components";
 export * from "./schema/design";
 export * from "./schema/problem";
 export * from "./schema/levels";
+export * from "./schema/guided";
 export { formatIssues } from "./format";

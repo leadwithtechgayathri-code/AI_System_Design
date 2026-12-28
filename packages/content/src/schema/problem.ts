@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Condition } from "./condition";
 import { Design } from "./design";
+import { GuidedRun } from "./guided";
 import { checkProblem } from "./problem-checks";
 import {
   ComponentKind,
@@ -215,6 +216,8 @@ export const ProblemShape = z.strictObject({
   }),
   // 15. Level variants
   variants: z.array(z.strictObject({ level: LevelId, summary: text })).default([]),
+  // Guided run: a scripted walkthrough to a passing design (optional).
+  guidedRun: GuidedRun.optional(),
 });
 export const Problem = ProblemShape.superRefine(checkProblem);
 export type Problem = z.infer<typeof Problem>;

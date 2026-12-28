@@ -3,6 +3,7 @@
 import type { Catalogue, ComponentKind, LlmTier, Problem } from "@lab/content";
 import { nodeStatuses, type NodeStatus } from "@/features/sim/status";
 import { useSimRunner, type SimState } from "@/features/sim/useSimRunner";
+import { useReviewFlow, type ReviewFlow } from "@/features/review/useReviewFlow";
 import {
   createContext,
   useCallback,
@@ -21,7 +22,8 @@ import {
   type DesignState,
 } from "./state";
 
-export type Message = { title: string; text: string };
+/** A guidance message; `action` adds a button for the next step. */
+export type Message = { title: string; text: string; action?: "hint" | "submit" };
 
 export const MESSAGES = {
   added: {
@@ -66,7 +68,16 @@ type Lab = {
   clearFocus(): void;
   /** Simulation runs, results and the live tally. */
   sim: SimState;
-  /** True while a simulation runs: editing is locked. */
+  /** Hints, submitting and the review. */
+  flow: ReviewFlow;
+  /** Whether the current design can be submitted: it met every target and has not changed since. */
+  canSubmit: boolean;
+  /** Shows a guidance message. */
+  say(m: Message): void;
+  /** True while the guided run plays. */
+  guiding: boolean;
+  setGuiding(on: boolean): void;
+  /** True while a simulation runs or the guided run plays: editing is locked. */
   locked: boolean;
   /** How a component looks after the last run, while the design is unchanged since. */
   status(id: string): NodeStatus | undefined;
@@ -103,6 +114,12 @@ export function LabProvider({
     dispatch({ type: "step", step: "simulate" });
   }, []);
   const sim = useSimRunner({ catalogue, problem, design: state.design, say: setMessage, onStart });
+  const [guiding, setGuiding] = useState(false);
+  const setStep = useCallback(
+    (step: "simulate" | "review") => dispatch({ type: "step", step }),
+    [],
+  );
+  const flow = useReviewFlow({ problem, design: state.design, sim, say: setMessage, setStep });
   const current = sim.last && sim.last.design === state.design ? sim.last : null;
   const statuses = useMemo(
     () => (current ? nodeStatuses(current.run, current.design) : null),
@@ -130,7 +147,8 @@ export function LabProvider({
     add(kind, tier, at, focus = false) {
       dispatch({ type: "add", kind, tier, at });
       setLinkFrom(null);
-      setMessage(MESSAGES.added);
+      // The guided run explains its own steps.
+      if (!guiding) setMessage(MESSAGES.added);
       setFocusNew(focus);
     },
     startLink(id) {
@@ -184,6 +202,8 @@ export function LabProvider({
     },
     reset() {
       setLinkFrom(null);
+      sim.clear();
+      flow.resetHints();
       dispatch({ type: "reset", start: problem.canvas.start });
       setMessage({ title: "Back to the starting design", text: problem.canvas.resetMessage });
     },
@@ -191,7 +211,12 @@ export function LabProvider({
       setFocusNew(false);
     },
     sim,
-    locked: sim.running !== null,
+    flow,
+    canSubmit: sim.passed !== null && sim.passed === state.design,
+    say: setMessage,
+    guiding,
+    setGuiding,
+    locked: sim.running !== null || guiding,
     status: (id) => statuses?.get(id),
     isLive: (from, to) => live.has(from) && live.has(to),
   };

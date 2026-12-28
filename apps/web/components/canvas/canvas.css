@@ -80,6 +80,11 @@
   display: block;
   font-size: 16px;
 }
+.lab-coach-action {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+}
 .lab-coach p {
   margin: 2px 0 0;
   color: var(--quiet);

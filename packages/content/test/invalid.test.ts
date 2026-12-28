@@ -90,6 +90,16 @@ const cases: Case[] = [
     expected: `${F} → `,
   },
   {
+    name: "a guided-run step naming a component that does not exist yet",
+    mutate: (j) => set(j, ["guidedRun", "steps", 4, "to"], "zz"),
+    expected: `${F} → guidedRun.steps[4].to: no component "zz" at this point of the guided run`,
+  },
+  {
+    name: "a guided run that does not end with a submit",
+    mutate: (j) => ((j.guidedRun as { steps: unknown[] }).steps.pop(), undefined),
+    expected: `${F} → guidedRun.steps: the guided run must end with a submit step`,
+  },
+  {
     name: "a negative component cost",
     file: "components.json",
     mutate: (j) => set(j, ["components", 1, "monthlyCost"], -5),

@@ -1,0 +1,197 @@
+/* Review page and submit dialog (prototype look). */
+.lab-review {
+  overflow-y: auto;
+  background: var(--bg);
+}
+.lab-review-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 40px) max(3vw, 16px);
+}
+.lab-review-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 22px 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.lab-review-head h2 {
+  color: var(--brand);
+  font-size: clamp(26px, 3.2vw, 38px);
+}
+.lab-review-head h2:focus {
+  outline: none;
+}
+.lab-review-head p {
+  max-width: 62ch;
+  margin: 8px 0 0;
+  color: var(--quiet);
+}
+.lab-ring {
+  width: 140px;
+  height: 140px;
+}
+.lab-ring-track {
+  stroke: var(--bg);
+}
+.lab-ring-arc.is-good {
+  stroke: var(--good);
+}
+.lab-ring-arc.is-bad {
+  stroke: var(--bad);
+}
+.lab-ring text {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.lab-ring .lab-ring-sub {
+  fill: var(--quiet);
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+.lab-review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.lab-card {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.lab-card h3 {
+  margin-bottom: 12px;
+  color: var(--brand);
+  font-size: 18px;
+}
+.lab-dim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 6px 0;
+}
+.lab-dim span {
+  font-size: 15px;
+}
+.lab-dim b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lab-dim .lab-bar {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.lab-feedback h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lab-feedback h4.is-good {
+  color: var(--good);
+}
+.lab-feedback h4.is-bad {
+  color: var(--bad);
+}
+.lab-feedback h4.is-brand {
+  color: var(--brand);
+}
+.lab-feedback ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  font-size: 15px;
+}
+.lab-feedback li {
+  margin-bottom: 6px;
+}
+.lab-followup {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: var(--card-radius);
+  background: var(--tint);
+}
+.lab-followup p {
+  margin: 0 0 10px;
+}
+.lab-review textarea,
+.lab-dialog textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 16px/1.45 var(--font-sans);
+}
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.lab-table th,
+.lab-table td {
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.lab-table th {
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+}
+.lab-table td.is-good {
+  color: var(--good);
+  font-weight: 500;
+}
+.lab-table td.is-bad {
+  color: var(--bad);
+  font-weight: 500;
+}
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lab-dialog {
+  width: min(540px, calc(100% - 32px));
+  margin: auto;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.lab-dialog::backdrop {
+  background: rgb(15 16 30 / 0.55);
+}
+.lab-dialog h3 {
+  margin-bottom: 12px;
+  color: var(--brand);
+  font-size: 18px;
+}
+.lab-dialog p {
+  margin: 0 0 10px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.lab-dialog .lab-actions {
+  margin-top: 16px;
+}
+@media (max-width: 900px) {
+  .lab-review-grid,
+  .lab-review-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { Catalogue, Design, Problem } from "@lab/content";
-import type { LogLine, ScenarioId, StressResult } from "@lab/sim-engine";
+import type { Hint, LogLine, Review, ScenarioId, StressResult } from "@lab/sim-engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { countWord } from "@/lib/words";
 import type { Message } from "@/features/design/LabProvider";
@@ -34,7 +34,13 @@ export type SimState = {
   log: LogLine[] | null;
   tally: Tally;
   reduced: boolean;
+  /** The design that last met every target in a normal run: it can be submitted while unchanged. */
+  passed: Design | null;
   run(scenario?: ScenarioId): Promise<void>;
+  hint(design: Design, given: string[]): Promise<Hint | null>;
+  review(design: Design, notes: string): Promise<Review | null>;
+  /** Forgets all results, as Reset does. */
+  clear(): void;
   registerPlayer(p: PacketPlayer | null): void;
 };
 
@@ -49,6 +55,7 @@ export function useSimRunner({ catalogue, problem, design, say, onStart }: Args)
   const [stress, setStress] = useState<SimState["stress"]>({});
   const [log, setLog] = useState<LogLine[] | null>(null);
   const [tally, setTally] = useState<Tally>(EMPTY_TALLY);
+  const [passed, setPassed] = useState<Design | null>(null);
 
   useEffect(() => {
     client.current = new SimClient(catalogue, problem);
@@ -122,16 +129,19 @@ export function useSimRunner({ catalogue, problem, design, say, onStart }: Args)
       setNormal(result);
       setLog(result.log);
       const missed = result.targets.filter((t) => !t.met);
+      setPassed(missed.length === 0 ? design : null);
       const total = result.targets.length;
       say(
         missed.length === 0
           ? {
               title: `All ${countWord(total)} targets met`,
               text: "Try the stress tests to see how your design behaves under pressure, then submit it for review.",
+              action: "submit",
             }
           : {
               title: `${total - missed.length} of ${total} targets met`,
               text: `Missed: ${missed.map((t) => t.label.toLowerCase()).join(", ")}. Change the design and run again, or take a hint.`,
+              action: "hint",
             },
       );
     },
@@ -142,5 +152,37 @@ export function useSimRunner({ catalogue, problem, design, say, onStart }: Args)
     player.current = p;
   }, []);
 
-  return { running, last, normal, stress, log, tally, reduced, run, registerPlayer };
+  const hint = useCallback(
+    async (d: Design, given: string[]) => (client.current ? client.current.hint(d, given) : null),
+    [],
+  );
+  const review = useCallback(
+    async (d: Design, notes: string) => (client.current ? client.current.review(d, notes) : null),
+    [],
+  );
+
+  const clear = useCallback(() => {
+    setLast(null);
+    setNormal(null);
+    setStress({});
+    setLog(null);
+    setTally(EMPTY_TALLY);
+    setPassed(null);
+  }, []);
+
+  return {
+    running,
+    last,
+    normal,
+    stress,
+    log,
+    tally,
+    reduced,
+    passed,
+    run,
+    hint,
+    review,
+    clear,
+    registerPlayer,
+  };
 }

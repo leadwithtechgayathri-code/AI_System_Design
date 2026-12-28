@@ -166,6 +166,8 @@ export function checkProblem(p: z.output<typeof ProblemShape>, ctx: Ctx): void {
     );
   }
 
+  checkGuidedRun(p, ctx);
+
   if (!p.hints.items.some((h) => h.id === p.hints.fallback)) {
     issue(ctx, ["hints", "fallback"], `no hint with id "${p.hints.fallback}"`);
   }
@@ -177,4 +179,41 @@ export function checkProblem(p: z.output<typeof ProblemShape>, ctx: Ctx): void {
       `max is ${p.hints.max} but only ${p.hints.items.length} hints are written`,
     );
   }
+}
+
+/** The guided run may only touch components that exist at that point, and ends with a submit. */
+function checkGuidedRun(p: z.output<typeof ProblemShape>, ctx: Ctx): void {
+  const steps = p.guidedRun?.steps;
+  if (!steps) return;
+  const known = new Set(p.canvas.start.nodes.map((n) => n.id));
+  const scenarios = new Set<string>(["normal", ...p.simulation.stressTests.map((s) => s.id)]);
+  steps.forEach((s, i) => {
+    const at: Path = ["guidedRun", "steps", i];
+    const need = (id: string, key: string) => {
+      if (!known.has(id))
+        issue(ctx, [...at, key], `no component "${id}" at this point of the guided run`);
+    };
+    if (s.do === "add") {
+      if (known.has(s.as)) issue(ctx, [...at, "as"], `"${s.as}" is already taken`);
+      if ((s.kind === "llm") !== (s.tier !== undefined)) {
+        issue(ctx, [...at, "tier"], "give a tier (small or large) for an llm, and only for an llm");
+      }
+      known.add(s.as);
+    }
+    if (s.do === "connect" || s.do === "disconnect") {
+      need(s.from, "from");
+      need(s.to, "to");
+    }
+    if (s.do === "move") need(s.node, "node");
+    if (s.do === "run" && !scenarios.has(s.scenario)) {
+      issue(
+        ctx,
+        [...at, "scenario"],
+        `scenario "${s.scenario}" is not one of this problem's stress tests`,
+      );
+    }
+    if (s.do === "submit" && i !== steps.length - 1) issue(ctx, at, "submit must be the last step");
+  });
+  if (steps.at(-1)?.do !== "submit")
+    issue(ctx, ["guidedRun", "steps"], "the guided run must end with a submit step");
 }

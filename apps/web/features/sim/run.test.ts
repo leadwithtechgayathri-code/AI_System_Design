@@ -43,3 +43,17 @@ describe("simulateRun", () => {
     expect(a.ok && c.ok && a.trips).not.toEqual(c.ok && c.trips);
   });
 });
+
+import { hintFor, reviewFor } from "./run";
+
+describe("hints and review in the worker", () => {
+  it("gives the starting design's first hint, then stops at the limit", () => {
+    expect(hintFor(sim, ref("start"), [])?.id).toBe("rag");
+    expect(hintFor(sim, ref("start"), ["rag", "cache", "router"])).toBeNull();
+  });
+
+  it("reviews a valid design and refuses an invalid one", () => {
+    expect(reviewFor(sim, ref("start"), "")?.pass).toBe(false);
+    expect(reviewFor(sim, { nodes: [problem.canvas.start.nodes[0]!], edges: [] }, "")).toBeNull();
+  });
+});

@@ -558,5 +558,79 @@
     ]
   },
 
-  "variants": []
+  "variants": [],
+
+  "guidedRun": {
+    "steps": [
+      {
+        "do": "say",
+        "title": "The starting design",
+        "text": "Users talk to an app server, which sends every question to a large model. Let’s see how it performs.",
+        "waitMs": 3000
+      },
+      { "do": "run", "scenario": "normal", "waitMs": 3600 },
+      {
+        "do": "say",
+        "title": "Hint: where does the truth live?",
+        "text": "The model has never read the returns policy, so it guesses. Add a vector database holding the policy, and let the app search it before asking the model.",
+        "waitMs": 3800
+      },
+      { "do": "add", "kind": "vector", "at": [200, 410], "as": "v", "waitMs": 500 },
+      { "do": "connect", "from": "a", "to": "v", "waitMs": 1200 },
+      {
+        "do": "say",
+        "title": "Next: stop paying for repeat questions",
+        "text": "A semantic cache sits between the app and the model. A question close enough to one answered before gets the stored answer instantly.",
+        "waitMs": 3400
+      },
+      { "do": "disconnect", "from": "a", "to": "l1" },
+      { "do": "add", "kind": "cache", "at": [390, 230], "as": "k", "waitMs": 300 },
+      { "do": "connect", "from": "a", "to": "k" },
+      { "do": "connect", "from": "k", "to": "l1", "waitMs": 900 },
+      { "do": "run", "scenario": "normal", "waitMs": 3400 },
+      {
+        "do": "say",
+        "title": "Still over budget",
+        "text": "Every miss still goes to the large model. Add a model router and a small model: easy questions go small, hard ones go large.",
+        "waitMs": 3600
+      },
+      { "do": "move", "node": "l1", "to": [790, 140] },
+      { "do": "disconnect", "from": "k", "to": "l1" },
+      { "do": "add", "kind": "router", "at": [580, 230], "as": "r" },
+      { "do": "connect", "from": "k", "to": "r" },
+      { "do": "connect", "from": "r", "to": "l1" },
+      { "do": "add", "kind": "llm", "tier": "small", "at": [790, 330], "as": "s" },
+      { "do": "connect", "from": "r", "to": "s", "waitMs": 900 },
+      { "do": "run", "scenario": "normal", "waitMs": 3400 },
+      {
+        "do": "say",
+        "title": "Now the stress test",
+        "text": "A sale day brings ten times the traffic. One app server will not cope. Watch.",
+        "waitMs": 2800
+      },
+      { "do": "run", "scenario": "spike", "waitMs": 3600 },
+      {
+        "do": "say",
+        "title": "Fix: a load balancer with autoscaling",
+        "text": "Requests now enter through a load balancer that adds app servers as traffic grows.",
+        "waitMs": 2800
+      },
+      { "do": "disconnect", "from": "c", "to": "a" },
+      { "do": "add", "kind": "lb", "at": [105, 80], "as": "b" },
+      { "do": "connect", "from": "c", "to": "b" },
+      { "do": "connect", "from": "b", "to": "a", "waitMs": 900 },
+      { "do": "run", "scenario": "spike", "waitMs": 3400 },
+      { "do": "run", "scenario": "normal", "waitMs": 3000 },
+      {
+        "do": "say",
+        "title": "Submit with a short justification",
+        "text": "The reviewer reads the notes as well as the design.",
+        "waitMs": 2600
+      },
+      {
+        "do": "submit",
+        "notes": "Retrieval grounds answers in the policy. The cache and router cut cost from about ₹1.1 lakh to under ₹50,000 a month; I accepted a small model for easy questions. A load balancer handles sale-day traffic."
+      }
+    ]
+  }
 }

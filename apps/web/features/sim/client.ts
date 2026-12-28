@@ -1,14 +1,15 @@
 "use client";
 
-import type { Catalogue, Problem } from "@lab/content";
+import type { Catalogue, Design, Problem } from "@lab/content";
+import type { Hint, Review } from "@lab/sim-engine";
 import type { RunRequest, RunResponse } from "./run";
-import type { WorkerIn, WorkerOut } from "./sim.worker";
+import type { WorkerIn, WorkerOut, WorkerRequest } from "./sim.worker";
 
-/** Talks to the simulation worker; one promise per run. */
+/** Talks to the simulation worker; one promise per request. */
 export class SimClient {
   private readonly worker: Worker;
   private next = 1;
-  private readonly waiting = new Map<number, (r: RunResponse) => void>();
+  private readonly waiting = new Map<number, (r: unknown) => void>();
 
   constructor(catalogue: Catalogue, problem: Problem) {
     this.worker = new Worker(new URL("./sim.worker.ts", import.meta.url), { type: "module" });
@@ -20,15 +21,27 @@ export class SimClient {
   }
 
   run(request: RunRequest): Promise<RunResponse> {
-    const id = this.next++;
-    return new Promise((resolve) => {
-      this.waiting.set(id, resolve);
-      this.post({ type: "run", id, ...request });
-    });
+    return this.request({ type: "run", ...request }) as Promise<RunResponse>;
+  }
+
+  hint(design: Design, given: string[]): Promise<Hint | null> {
+    return this.request({ type: "hint", design, given }) as Promise<Hint | null>;
+  }
+
+  review(design: Design, notes: string): Promise<Review | null> {
+    return this.request({ type: "review", design, notes }) as Promise<Review | null>;
   }
 
   dispose() {
     this.worker.terminate();
+  }
+
+  private request(req: WorkerRequest): Promise<unknown> {
+    const id = this.next++;
+    return new Promise((resolve) => {
+      this.waiting.set(id, resolve);
+      this.post({ id, ...req });
+    });
   }
 
   private post(msg: WorkerIn) {
