@@ -97,6 +97,7 @@ Feedback text, hints and the follow-up question rules are in the prototype's `re
 - Packets follow the curved wire paths at 0.42 px/ms. Questions: filled accent dot with a short trail. Answers: green ring travelling back. Failures: red square that fades. Attacks: amber diamond.
 - Dwell at the LLM: 850 ms large, 320 ms small (spinner on the node). Vector DB side trip: 160 ms.
 - Spawn every 230 ms for 3.4 s (55 ms in a spike).
+- Each animated answer adds a latency point to the response-time chart: base (60 ms × queue factor, + guardrail) plus, for a cache hit, 30–110 ms; otherwise retrieval (if any) plus 3,100–4,100 ms (large) or 850–1,300 ms (small), drawn from the seeded generator. A packet stops after 14 hops in a looping design.
 - On arrival: soft ripple (throttled to once every 380 ms per node); floating labels: Cache hit, + policy text, Routing, Blocked, Dropped, No response, Data leaked.
 - Live bar: sent, answered, cache hits, failed, plus a response-time chart with the target line.
 - Metric values and the score ring count up over 0.9–1.2 s.

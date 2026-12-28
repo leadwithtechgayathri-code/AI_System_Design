@@ -55,6 +55,11 @@
           "type": "number",
           "minimum": 0
         },
+        "maxHops": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
         "countUpMs": {
           "type": "array",
           "prefixItems": [
@@ -78,6 +83,7 @@
         "spawnEverySpikeMs",
         "runForMs",
         "rippleThrottleMs",
+        "maxHops",
         "countUpMs"
       ],
       "additionalProperties": false
@@ -257,6 +263,22 @@
               "lookupMs": {
                 "type": "number",
                 "minimum": 0
+              },
+              "hitLatencyMs": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
               }
             },
             "required": [
@@ -267,7 +289,8 @@
               "paletteLabel",
               "monthlyCost",
               "hitRate",
-              "lookupMs"
+              "lookupMs",
+              "hitLatencyMs"
             ],
             "additionalProperties": false
           },
@@ -425,13 +448,30 @@
                       "dwellMs": {
                         "type": "number",
                         "minimum": 0
+                      },
+                      "answerLatencyMs": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
                       }
                     },
                     "required": [
                       "label",
                       "costPerCall",
                       "latencyMs",
-                      "dwellMs"
+                      "dwellMs",
+                      "answerLatencyMs"
                     ],
                     "additionalProperties": false
                   },
@@ -453,13 +493,30 @@
                       "dwellMs": {
                         "type": "number",
                         "minimum": 0
+                      },
+                      "answerLatencyMs": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
                       }
                     },
                     "required": [
                       "label",
                       "costPerCall",
                       "latencyMs",
-                      "dwellMs"
+                      "dwellMs",
+                      "answerLatencyMs"
                     ],
                     "additionalProperties": false
                   }

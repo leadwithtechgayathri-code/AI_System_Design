@@ -33,13 +33,25 @@ export default tseslint.config(
     files: webFiles,
     languageOptions: { globals: { ...globals.browser } },
   },
-  // The engine must stay free of React and the DOM.
+  // The engine must stay pure: no React, no DOM, no file system. It runs in a Web Worker
+  // and gets its content passed in. Tests may load content from disk.
   {
-    files: ["packages/sim-engine/**/*.ts"],
+    files: ["packages/sim-engine/src/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: ["react", "react-dom", "react/*", "@xyflow/*", "next", "next/*"] },
+        {
+          patterns: [
+            {
+              group: ["react", "react-dom", "react/*", "@xyflow/*", "next", "next/*"],
+              message: "The engine has no UI.",
+            },
+            {
+              group: ["node:*", "fs", "path", "@lab/content/load"],
+              message: "The engine gets content passed in; it never reads files.",
+            },
+          ],
+        },
       ],
     },
   },

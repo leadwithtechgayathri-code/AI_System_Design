@@ -11,6 +11,7 @@
     "spawnEverySpikeMs": 55,
     "runForMs": 3400,
     "rippleThrottleMs": 380,
+    "maxHops": 14,
     "countUpMs": [900, 1200]
   },
   "components": [
@@ -51,7 +52,8 @@
       "paletteLabel": "Semantic cache",
       "monthlyCost": 2000,
       "hitRate": 0.35,
-      "lookupMs": 15
+      "lookupMs": 15,
+      "hitLatencyMs": [30, 110]
     },
     {
       "kind": "vector",
@@ -83,8 +85,20 @@
       "monthlyCost": 0,
       "defaultTier": "large",
       "tiers": {
-        "small": { "label": "Small model", "costPerCall": 0.03, "latencyMs": 1100, "dwellMs": 320 },
-        "large": { "label": "Large model", "costPerCall": 0.25, "latencyMs": 3600, "dwellMs": 850 }
+        "small": {
+          "label": "Small model",
+          "costPerCall": 0.03,
+          "latencyMs": 1100,
+          "dwellMs": 320,
+          "answerLatencyMs": [850, 1300]
+        },
+        "large": {
+          "label": "Large model",
+          "costPerCall": 0.25,
+          "latencyMs": 3600,
+          "dwellMs": 850,
+          "answerLatencyMs": [3100, 4100]
+        }
       }
     },
     {

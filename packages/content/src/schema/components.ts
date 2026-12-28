@@ -19,6 +19,8 @@ const LlmTierValues = z.strictObject({
   latencyMs: ms,
   /** Packet dwell on the node during animation. */
   dwellMs: ms,
+  /** Range for one animated answer's model time in the response-time chart. */
+  answerLatencyMs: z.tuple([ms, ms]),
 });
 
 export const ComponentDef = z.discriminatedUnion("kind", [
@@ -35,7 +37,14 @@ export const ComponentDef = z.discriminatedUnion("kind", [
     latencyMs: ms,
     capacityMultiplier: z.number().min(1),
   }),
-  z.strictObject({ kind: z.literal("cache"), ...display, hitRate: share, lookupMs: ms }),
+  z.strictObject({
+    kind: z.literal("cache"),
+    ...display,
+    hitRate: share,
+    lookupMs: ms,
+    /** Range for one animated cache-hit answer in the response-time chart. */
+    hitLatencyMs: z.tuple([ms, ms]),
+  }),
   z.strictObject({
     kind: z.literal("vector"),
     ...display,
@@ -81,6 +90,8 @@ export const Catalogue = z
       spawnEverySpikeMs: ms,
       runForMs: ms,
       rippleThrottleMs: ms,
+      /** Safety stop for one packet's path through a looping design. */
+      maxHops: z.int().positive(),
       countUpMs: z.tuple([ms, ms]),
     }),
     components: z.array(ComponentDef).min(1),

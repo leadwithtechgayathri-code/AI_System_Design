@@ -29,8 +29,11 @@ Work in this order. Finish each task's acceptance checks before starting the nex
      - [x] Checked by breaking the problem file: `pnpm build` stops and prints `file → field: reason` for every problem; 20 unit tests cover each kind of mistake
 
 4. **Simulation engine** (`packages/sim-engine`)
-   - `analyze()`, `model()`, `trip()` (seeded), `score()`, `hints()`, as specified
+   - [x] `analyze()`, `model()`, `trip()` (seeded), `score()`, `hints()`, as specified (hints as `nextHint()`; plus `targets()`, `stressTest()`, `runLog()` and `run()`)
+   - [x] Added: answer latency ranges and a 14-hop limit for animated packets in `content/components.json` and the spec
    - Done when: all reference cases in the spec pass as unit tests, with 100% branch coverage of the engine
+     - [x] Spec table written out by hand and the problem file's reference designs both pass (including the guided run's score of 90)
+     - [x] 100% statements, branches, functions and lines; `pnpm test:coverage` fails below that, in CI too
 
 5. **Design canvas**
    - React Flow canvas with custom component nodes (icon, name, subtitle, model-size toggle), curved edges with arrows
