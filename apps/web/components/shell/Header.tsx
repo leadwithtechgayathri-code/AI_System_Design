@@ -1,4 +1,5 @@
 import { ProgressSteps } from "./ProgressSteps";
+import type { ReactNode } from "react";
 import type { StepId } from "./steps";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -20,7 +21,7 @@ function Logo() {
   );
 }
 
-export function Header({ step }: { step: StepId }) {
+export function Header({ step, progress }: { step: StepId; progress?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-2.5 bg-head px-[max(2vw,16px)] py-2.5 text-on-head">
       <div className="flex items-center gap-2.5 font-display text-lg font-bold">
@@ -28,7 +29,7 @@ export function Header({ step }: { step: StepId }) {
         AI System Design Lab
       </div>
       <nav aria-label="Problem steps" className="split:ml-auto">
-        <ProgressSteps current={step} />
+        {progress ?? <ProgressSteps current={step} />}
       </nav>
       <ThemeToggle />
     </header>

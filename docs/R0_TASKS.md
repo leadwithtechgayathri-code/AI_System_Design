@@ -36,12 +36,14 @@ Work in this order. Finish each task's acceptance checks before starting the nex
      - [x] 100% statements, branches, functions and lines; `pnpm test:coverage` fails below that, in CI too
 
 5. **Design canvas**
-   - React Flow canvas with custom component nodes (icon, name, subtitle, model-size toggle), curved edges with arrows
-   - Palette: click or Enter adds to a free slot; drag drops at the pointer
-   - Connect by dragging from the port, or by keyboard (Enter on source, Enter on target)
-   - Remove by clicking a wire, the node's × button, Delete key, or the Connections list
-   - Undo (60 steps) and Reset
+   - [x] React Flow canvas with custom component nodes (icon, name, subtitle, model-size toggle), curved edges with arrows
+   - [x] Palette: click or Enter adds to a free slot; drag drops at the pointer
+   - [x] Connect by dragging from the port, or by keyboard (Enter on source, Enter on target); on touch, tap the port then the target
+   - [x] Remove by clicking a wire, the node's × button, Delete key, or the Connections list
+   - [x] Undo (60 steps) and Reset
+   - [x] Added: guidance bar with the prototype's editing messages (hints and the step label come in task 7); no zoom or pan on a laptop; 75% board that scrolls sideways on a phone; `canvas.intro` message in the problem file
    - Done when: every action works by mouse, touch and keyboard alone
+     - [x] Playwright suites for mouse (13), touch on a phone (7) and keyboard only (9); axe clean in both themes; layout at 1440, 900 and 390px
 
 6. **Run simulation and animation**
    - Engine runs in a Web Worker; results feed the targets panel (count-up values, bars, Met/Missed badges), the cost breakdown and the run log

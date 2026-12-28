@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Brief } from "@/components/brief/Brief";
-import { AppShell } from "@/components/shell/AppShell";
-import { Workspace } from "@/components/shell/Workspace";
+import { ProblemWorkspace } from "@/components/canvas/ProblemWorkspace";
 import { content, getProblem, levelLabel } from "@/lib/content";
 
 type Props = { params: Promise<{ id: string }> };
@@ -22,28 +21,12 @@ export default async function ProblemPage({ params }: Props) {
   const problem = getProblem((await params).id);
   if (!problem) notFound();
   return (
-    <AppShell step="brief">
-      <Workspace
-        briefLabelledBy="problem-title"
-        brief={
-          <Brief problem={problem} levelLabel={levelLabel(problem.level)} titleId="problem-title" />
-        }
-        canvas={
-          <div
-            id="stage"
-            tabIndex={-1}
-            className="stage-grid relative min-h-[300px] flex-1 bg-bg p-6 text-quiet"
-          >
-            <p>The design canvas appears here.</p>
-          </div>
-        }
-        results={
-          <>
-            <h2 className="text-lg font-bold">Targets</h2>
-            <p className="mt-2 text-quiet">Run the simulation to measure your design.</p>
-          </>
-        }
-      />
-    </AppShell>
+    <ProblemWorkspace
+      catalogue={content().catalogue}
+      problem={problem}
+      brief={
+        <Brief problem={problem} levelLabel={levelLabel(problem.level)} titleId="problem-title" />
+      }
+    />
   );
 }

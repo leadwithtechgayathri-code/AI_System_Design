@@ -140,6 +140,8 @@ export const ProblemShape = z.strictObject({
   canvas: z.strictObject({
     start: Design,
     subtitles: z.partialRecord(ComponentKind, z.string()).default({}),
+    /** First guidance message on the canvas. */
+    intro: z.strictObject({ title: text, text }),
     resetMessage: text,
   }),
   // 8. Component palette

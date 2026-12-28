@@ -44,9 +44,9 @@ test("keyboard: skip link first, then header controls in order", async ({ page }
   await page.keyboard.press("Enter");
   await expect(page.locator("#stage")).toBeFocused();
 
-  // Back from the canvas lands on the last control in the brief.
+  // Back from the canvas lands on the toolbar above it.
   await page.keyboard.press("Shift+Tab");
-  await expect(page.getByText("How an engineer thinks")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
 
   await page.reload();
   for (const name of ["System", "Light", "Dark"]) {

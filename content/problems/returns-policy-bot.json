@@ -90,6 +90,10 @@
       ]
     },
     "subtitles": { "client": "5,000 a day", "vector": "Policy documents" },
+    "intro": {
+      "title": "Read the brief, then fix the design",
+      "text": "This is the design a junior engineer shipped. Press Run simulation to see how it performs, or watch a guided run first."
+    },
     "resetMessage": "This is what the junior engineer shipped. Press Run simulation to see how it performs."
   },
 

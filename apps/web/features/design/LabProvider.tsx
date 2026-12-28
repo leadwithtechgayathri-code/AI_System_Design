@@ -1,0 +1,174 @@
+"use client";
+
+import type { Catalogue, ComponentKind, LlmTier, Problem } from "@lab/content";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useReducer,
+  useState,
+  type ReactNode,
+} from "react";
+import { nodeLabel } from "./labels";
+import {
+  canConnect,
+  designReducer,
+  initialState,
+  type DesignAction,
+  type DesignState,
+} from "./state";
+
+export type Message = { title: string; text: string };
+
+export const MESSAGES = {
+  added: {
+    title: "Component added",
+    text: "Now connect it: drag from its round port to another component, or tap the port and then the target. With a keyboard, press Enter on each. Requests flow along the arrow.",
+  },
+  removed: { title: "Component removed", text: "Use Undo if that was a mistake." },
+  disconnected: { title: "Connection removed", text: "Use Undo if that was a mistake." },
+  cancelled: { title: "Connection cancelled", text: "" },
+  undone: { title: "Undone", text: "The last change was reversed." },
+  nothingToUndo: { title: "Nothing to undo", text: "This is the design as it started." },
+} as const;
+
+type Lab = {
+  catalogue: Catalogue;
+  problem: Problem;
+  state: DesignState;
+  message: Message;
+  /** Source node while a connection is being made. */
+  linkFrom: string | null;
+  /** Node to focus after the next render: the new component, when added from the keyboard. */
+  focusId: string | null;
+  /** The connection drawn last, so its wire can animate in. */
+  lastEdge: string | null;
+  /** The component added last, so it can pop in. */
+  lastNode: string | null;
+  add(
+    kind: Exclude<ComponentKind, "client">,
+    tier?: LlmTier,
+    at?: { x: number; y: number },
+    focus?: boolean,
+  ): void;
+  startLink(id: string): void;
+  /** Connects to `id` from the current source, or from `from` when given (pointer drags). */
+  finishLink(id: string, from?: string): void;
+  cancelLink(): void;
+  remove(id: string): void;
+  disconnect(from: string, to: string): void;
+  dispatch(action: DesignAction): void;
+  undo(): void;
+  reset(): void;
+  clearFocus(): void;
+};
+
+const LabContext = createContext<Lab | null>(null);
+
+export function useLab(): Lab {
+  const lab = useContext(LabContext);
+  if (!lab) throw new Error("useLab must be used inside <LabProvider>");
+  return lab;
+}
+
+export function LabProvider({
+  catalogue,
+  problem,
+  children,
+}: {
+  catalogue: Catalogue;
+  problem: Problem;
+  children: ReactNode;
+}) {
+  const reducer = useMemo(() => designReducer(problem), [problem]);
+  const [state, dispatch] = useReducer(reducer, problem, initialState);
+  const [message, setMessage] = useState<Message>(problem.canvas.intro);
+  const [linkFrom, setLinkFrom] = useState<string | null>(null);
+  const [lastEdge, setLastEdge] = useState<string | null>(null);
+  const [focusNew, setFocusNew] = useState(false);
+
+  const label = useCallback(
+    (id: string) => {
+      const n = state.design.nodes.find((x) => x.id === id);
+      return n ? nodeLabel(catalogue, n) : id;
+    },
+    [catalogue, state.design.nodes],
+  );
+
+  const lab: Lab = {
+    catalogue,
+    problem,
+    state,
+    message,
+    linkFrom,
+    focusId: focusNew ? (state.lastAdded ?? null) : null,
+    lastEdge,
+    lastNode: state.lastAdded ?? null,
+    add(kind, tier, at, focus = false) {
+      dispatch({ type: "add", kind, tier, at });
+      setLinkFrom(null);
+      setMessage(MESSAGES.added);
+      setFocusNew(focus);
+    },
+    startLink(id) {
+      setLinkFrom(id);
+      setMessage({
+        title: "Choose where requests go next",
+        text: `Connecting from ${label(id)}. Click, tap or press Enter on the target component. Press Escape to cancel.`,
+      });
+    },
+    finishLink(id, from = linkFrom ?? undefined) {
+      setLinkFrom(null);
+      if (!from) return;
+      const d = state.design;
+      if (canConnect(d, from, id)) {
+        dispatch({ type: "connect", from, to: id });
+        setLastEdge(`${from}>${id}`);
+        setMessage({
+          title: "Connected",
+          text: `${label(from)} now sends requests to ${label(id)}.`,
+        });
+        return;
+      }
+      const target = d.nodes.find((n) => n.id === id);
+      const why =
+        from === id
+          ? "Choose a different component to send requests to."
+          : target?.kind === "client"
+            ? "Users start every request; they cannot receive one."
+            : `${label(from)} already sends requests to ${label(id)}.`;
+      setMessage({ title: "Not connected", text: why });
+    },
+    cancelLink() {
+      if (!linkFrom) return;
+      setLinkFrom(null);
+      setMessage(MESSAGES.cancelled);
+    },
+    remove(id) {
+      dispatch({ type: "remove", id });
+      if (linkFrom === id) setLinkFrom(null);
+      setMessage(MESSAGES.removed);
+    },
+    disconnect(from, to) {
+      dispatch({ type: "disconnect", from, to });
+      setMessage(MESSAGES.disconnected);
+    },
+    dispatch,
+    undo() {
+      setLinkFrom(null);
+      setMessage(state.history.length ? MESSAGES.undone : MESSAGES.nothingToUndo);
+      dispatch({ type: "undo" });
+    },
+    reset() {
+      setLinkFrom(null);
+      dispatch({ type: "reset", start: problem.canvas.start });
+      setMessage({ title: "Back to the starting design", text: problem.canvas.resetMessage });
+    },
+    clearFocus() {
+      setFocusNew(false);
+    },
+  };
+
+  return <LabContext.Provider value={lab}>{children}</LabContext.Provider>;
+}

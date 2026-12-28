@@ -340,6 +340,24 @@
             "type": "string"
           }
         },
+        "intro": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "title",
+            "text"
+          ],
+          "additionalProperties": false
+        },
         "resetMessage": {
           "type": "string",
           "minLength": 1
@@ -347,6 +365,7 @@
       },
       "required": [
         "start",
+        "intro",
         "resetMessage"
       ],
       "additionalProperties": false
