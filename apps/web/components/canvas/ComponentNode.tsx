@@ -80,7 +80,7 @@ export function ComponentNode({ data }: NodeProps<ComponentNodeType>) {
     >
       <Handle type="target" position={Position.Left} isConnectable={false} className="lab-handle" />
       <span className="lab-node-icon">
-        <ComponentIcon name={def.icon} />
+        <ComponentIcon name={def.icon} className="size-[18px]" />
       </span>
       <span className="lab-node-text">
         <b>{def.name}</b>
