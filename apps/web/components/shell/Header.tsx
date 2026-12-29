@@ -1,3 +1,4 @@
+import { AuthorRibbon } from "./AuthorRibbon";
 import { ProgressSteps } from "./ProgressSteps";
 import type { ReactNode } from "react";
 import type { StepId } from "./steps";
@@ -21,17 +22,31 @@ function Logo() {
   );
 }
 
-export function Header({ step, progress }: { step: StepId; progress?: ReactNode }) {
+/**
+ * Site header: logo, problem steps (only with `step` or `progress`), theme switch and the author
+ * ribbon. On narrow screens the ribbon moves up beside the logo, so it stays at the top right.
+ */
+export function Header({ step, progress }: { step?: StepId; progress?: ReactNode }) {
+  const steps = progress ?? (step && <ProgressSteps current={step} />);
   return (
-    <header className="flex flex-wrap items-center gap-x-6 gap-y-2.5 bg-head px-[max(2vw,16px)] py-2.5 text-on-head">
-      <div className="flex items-center gap-2.5 font-display text-lg font-bold">
+    <header className="flex flex-wrap items-center gap-x-2 gap-y-2.5 split:gap-x-6 bg-head px-[max(2vw,16px)] py-2.5 text-on-head">
+      <div className="flex items-center gap-2.5 font-display text-base font-bold split:text-lg">
         <Logo />
         AI System Design Lab
       </div>
-      <nav aria-label="Problem steps" className="split:ml-auto">
-        {progress ?? <ProgressSteps current={step} />}
-      </nav>
-      <ThemeToggle />
+      {steps && (
+        <nav aria-label="Problem steps" className="order-2 split:order-none split:ml-auto">
+          {steps}
+        </nav>
+      )}
+      <div className={`order-3 split:order-none ${steps ? "" : "split:ml-auto"}`}>
+        <ThemeToggle />
+      </div>
+      <div className="order-1 ml-auto split:order-none split:ml-0">
+        <AuthorRibbon />
+      </div>
+      {/* Narrow screens: ends the first row after the ribbon (the margin cancels the extra row gap). */}
+      <span aria-hidden="true" className="order-1 -mt-2.5 h-0 basis-full split:hidden" />
     </header>
   );
 }
