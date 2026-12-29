@@ -14,7 +14,7 @@ function Logo() {
       stroke="currentColor"
       strokeWidth="1.7"
       aria-hidden="true"
-      className="size-[26px]"
+      className="size-[26px] flex-none"
     >
       <rect x="2" y="9" width="7" height="8" rx="2" />
       <rect x="17" y="3" width="7" height="8" rx="2" />
@@ -34,10 +34,10 @@ export function Header({ step, progress }: { step?: StepId; progress?: ReactNode
     <header className="flex flex-wrap items-center gap-x-2 gap-y-1 split:gap-x-6 bg-head px-[max(2vw,16px)] py-1.5 text-on-head">
       <Link
         href="/"
-        className="flex min-h-11 items-center gap-2.5 font-display text-base font-bold focus-visible:outline-on-head split:text-lg"
+        className="flex min-h-11 min-w-0 flex-1 basis-0 items-center gap-2.5 font-display split:flex-none split:basis-auto text-base font-bold focus-visible:outline-on-head split:text-lg"
       >
         <Logo />
-        {/* Wraps to two lines where space is tight, so the ribbon and steps still fit. */}
+        {/* Takes the room the ribbon leaves and wraps, so the ribbon never drops to a new row. */}
         <span className="max-w-[17ch] leading-tight min-[1300px]:max-w-none">{SITE_NAME}</span>
         <span className="sr-only"> home</span>
       </Link>

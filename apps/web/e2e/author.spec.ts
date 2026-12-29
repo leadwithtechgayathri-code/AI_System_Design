@@ -4,7 +4,7 @@ import { PROBLEM } from "./paths";
 const NAME = "Gayathridevi M on LinkedIn (opens in a new tab)";
 
 for (const path of ["/", PROBLEM]) {
-  for (const width of [1440, 1180, 900, 390]) {
+  for (const width of [1440, 1180, 900, 390, 360, 320]) {
     test(`author ribbon sits at the top right: ${path} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
