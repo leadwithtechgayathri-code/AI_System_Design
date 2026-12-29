@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "how-a-question-travels",
+  "level": "L1",
+  "order": 1,
+  "title": "How a question travels through an AI product",
+  "minutes": 5,
+  "summary": "Follow one question from a student’s phone to the AI model and back.",
+  "learn": [
+    "Name the parts a question passes through",
+    "Explain why a question never goes straight to the AI model",
+    "See which part takes the most time"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "paragraphs": [
+        "You type a question, and a few seconds later an answer appears. It feels like one step, but your question has just made a short trip.",
+        "Once you can see that trip, you can work out why an AI product is slow, costly or wrong. That is what AI system design is about."
+      ]
+    },
+    {
+      "type": "journey",
+      "title": "Follow one question",
+      "intro": "Maya is doing her homework. Press the button to follow her question.",
+      "question": "Why is the sky blue?",
+      "stops": [
+        {
+          "kind": "client",
+          "title": "Maya asks",
+          "text": "She types her question into the homework app on her phone and presses Send."
+        },
+        {
+          "kind": "app",
+          "timed": true,
+          "title": "The app server prepares it",
+          "text": "The app’s own computer receives the question and adds instructions, such as “explain it to a 12-year-old”. The question and the instructions together are called the prompt."
+        },
+        {
+          "kind": "llm",
+          "tier": "large",
+          "timed": true,
+          "title": "The AI model writes the answer",
+          "text": "The prompt goes to the AI model, which writes the answer a few words at a time. This is the slow part."
+        },
+        {
+          "kind": "app",
+          "title": "The app server passes it back",
+          "text": "The answer returns the same way. Here the app can check it, save it, or note what it cost."
+        },
+        {
+          "kind": "client",
+          "title": "Maya reads the answer",
+          "text": "The answer appears on her phone. The whole trip took a few seconds."
+        }
+      ],
+      "after": "Almost all the waiting is for the AI model. If an AI product feels slow, look there first."
+    },
+    {
+      "type": "text",
+      "title": "Why not ask the AI model directly?",
+      "paragraphs": [
+        "To use an AI model, a company needs a secret key. It works like a bank card: whoever holds it can spend the company’s money.",
+        "If the key were inside the app on Maya’s phone, someone could copy it. So the key stays on the app server, and every question goes through there."
+      ]
+    },
+    {
+      "type": "words",
+      "title": "Three words to know",
+      "words": [
+        {
+          "word": "App server",
+          "means": "The company’s own computer. It prepares questions and keeps secrets safe."
+        },
+        {
+          "word": "Prompt",
+          "means": "Everything sent to the AI model: the question plus the instructions."
+        },
+        {
+          "word": "LLM",
+          "means": "Short for large language model: the AI that writes the answer."
+        }
+      ]
+    },
+    {
+      "type": "order",
+      "title": "Your turn: put the trip in order",
+      "intro": "Choose what happens first, then second, and so on.",
+      "steps": [
+        "Maya types a question",
+        "The app server builds the prompt",
+        "The AI model writes the answer",
+        "The app server passes the answer back"
+      ]
+    }
+  ],
+  "check": [
+    {
+      "question": "An AI product feels slow. Which part should you look at first?",
+      "options": [
+        {
+          "text": "The app server",
+          "why": "It needs only a fraction of a second here. Look for the step that takes the longest."
+        },
+        {
+          "text": "The AI model",
+          "correct": true,
+          "why": "Yes. It writes the answer a few words at a time, which is nearly all of the waiting."
+        },
+        {
+          "text": "The user’s phone",
+          "why": "The phone only sends the question and shows the answer."
+        }
+      ]
+    },
+    {
+      "question": "Why does the question go through the app server first?",
+      "options": [
+        {
+          "text": "It makes the answer arrive sooner",
+          "why": "It adds a little time. It is there for another reason."
+        },
+        {
+          "text": "The AI model cannot read questions",
+          "why": "It can. But it needs a secret key, and that key must be kept somewhere safe."
+        },
+        {
+          "text": "To keep the secret key safe and prepare the prompt",
+          "correct": true,
+          "why": "Yes. The key stays off the user’s phone, and the server adds the instructions the model needs."
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "A question goes from the user to the app server, to the AI model, and back.",
+    "The app server keeps the secret key safe and builds the prompt.",
+    "The AI model takes most of the time."
+  ]
+}

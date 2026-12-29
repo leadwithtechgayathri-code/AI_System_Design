@@ -4,7 +4,7 @@ import type { Catalogue, Problem } from "@lab/content";
 import { ReactFlowProvider } from "@xyflow/react";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
-import type { PathProblem } from "@/lib/path";
+import type { PathItem } from "@/lib/path";
 import { Money } from "@/components/results/Money";
 import { RunLog } from "@/components/results/RunLog";
 import { StressTests } from "@/components/results/StressTests";
@@ -29,7 +29,7 @@ type Props = {
   catalogue: Catalogue;
   problem: Problem;
   /** Every problem in learning order, for "Next problem". */
-  path: PathProblem[];
+  path: PathItem[];
   brief: ReactNode;
 };
 
@@ -61,7 +61,7 @@ function ResultsPanel() {
   );
 }
 
-function Body({ brief, path }: { brief: ReactNode; path: PathProblem[] }) {
+function Body({ brief, path }: { brief: ReactNode; path: PathItem[] }) {
   const { flow, sim, setTab } = useLab();
   const guided = useGuidedRun();
   const running = sim.running !== null;

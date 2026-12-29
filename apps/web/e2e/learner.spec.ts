@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { coach, node, openProblem } from "./canvas";
 import { connect, disconnect, runSimulation } from "./sim";
 
+const LESSON = "/lessons/how-a-question-travels";
 const SLOW = "/problems/why-is-my-ai-feature-slow";
 test.use({ reducedMotion: "reduce" });
 
@@ -13,10 +14,15 @@ test("a new learner: home → first problem → pass → next problem, and progr
   const cards = page.locator("#path .home-card-title");
   await expect(cards).toHaveText([
     "Meet the building blocks",
+    "How a question travels through an AI product",
     "Why is my AI feature slow?",
     "Returns-policy support bot",
   ]);
   await page.getByRole("link", { name: "Start learning" }).click();
+  await expect(page).toHaveURL(LESSON);
+  await page.getByLabel("The AI model", { exact: true }).check();
+  await page.getByLabel("To keep the secret key safe and prepare the prompt").check();
+  await page.getByRole("link", { name: "Next problem →" }).click();
   await expect(page).toHaveURL(SLOW);
 
   // The checklist always marks one next step.

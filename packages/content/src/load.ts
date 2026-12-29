@@ -3,10 +3,11 @@
  * Adding a problem is adding a file to content/problems/: no code changes.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import type { z } from "zod";
 import { formatIssues } from "./format";
 import { Catalogue } from "./schema/components";
+import { Lesson } from "./schema/lesson";
 import { Levels } from "./schema/levels";
 import { Problem } from "./schema/problem";
 
@@ -57,7 +58,36 @@ export type Content = {
   catalogue: Catalogue;
   levels: Levels;
   problems: Problem[];
+  lessons: Lesson[];
 };
+
+/** Reads a folder with one JSON file per item, adding any faults to `lines`. */
+function readFolder<S extends z.ZodType<{ id: string }>>(
+  folder: string,
+  schema: S,
+  label: (f: string) => string,
+  lines: string[],
+): z.output<S>[] {
+  const files = existsSync(folder)
+    ? readdirSync(folder)
+        .filter((f) => f.endsWith(".json"))
+        .sort()
+    : [];
+  if (files.length === 0) lines.push(`${label(folder)} → no ${basename(folder, "s")} files found`);
+  const items: z.output<S>[] = [];
+  for (const name of files) {
+    const file = join(folder, name);
+    const result = readContentFile(file, schema, label(file));
+    const expected = name.replace(/\.json$/, "");
+    if (!result.ok) lines.push(...result.lines);
+    else if (result.value.id !== expected) {
+      lines.push(
+        `${label(file)} → id: "${result.value.id}" must match the file name "${expected}"`,
+      );
+    } else items.push(result.value);
+  }
+  return items;
+}
 
 /** Validates every content file and reports all problems at once. */
 export function checkContent(dir = findContentDir()): Result<Content> {
@@ -73,34 +103,19 @@ export function checkContent(dir = findContentDir()): Result<Content> {
   const levels = readContentFile(levelsFile, Levels, label(levelsFile));
   if (!levels.ok) lines.push(...levels.lines);
 
-  const problemsDir = join(dir, "problems");
-  const files = existsSync(problemsDir)
-    ? readdirSync(problemsDir)
-        .filter((f) => f.endsWith(".json"))
-        .sort()
-    : [];
-  if (files.length === 0) lines.push(`${label(problemsDir)} → no problem files found`);
-
-  const problems: Problem[] = [];
-  for (const name of files) {
-    const file = join(problemsDir, name);
-    const result = readContentFile(file, Problem, label(file));
-    if (!result.ok) {
-      lines.push(...result.lines);
-      continue;
+  const problems = readFolder(join(dir, "problems"), Problem, label, lines);
+  const lessons = readFolder(join(dir, "lessons"), Lesson, label, lines);
+  for (const l of lessons) {
+    if (l.problem && !problems.some((p) => p.id === l.problem && p.level === l.level)) {
+      lines.push(`content/lessons/${l.id}.json → problem: no ${l.level} problem "${l.problem}"`);
     }
-    const expected = name.replace(/\.json$/, "");
-    if (result.value.id !== expected) {
-      lines.push(
-        `${label(file)} → id: "${result.value.id}" must match the file name "${expected}"`,
-      );
-      continue;
-    }
-    problems.push(result.value);
   }
 
   if (lines.length || !catalogue.ok || !levels.ok) return { ok: false, lines };
-  return { ok: true, value: { catalogue: catalogue.value, levels: levels.value, problems } };
+  return {
+    ok: true,
+    value: { catalogue: catalogue.value, levels: levels.value, problems, lessons },
+  };
 }
 
 let cached: Content | undefined;

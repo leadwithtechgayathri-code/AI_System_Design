@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Catalogue } from "./schema/components";
+import { Lesson } from "./schema/lesson";
 import { Levels } from "./schema/levels";
 import { Problem } from "./schema/problem";
 
@@ -15,6 +16,7 @@ function render(title: string, schema: z.ZodType): string {
 export function jsonSchemas(): Record<string, string> {
   return {
     "components.schema.json": render("Component catalogue", Catalogue),
+    "lesson.schema.json": render("Lesson", Lesson),
     "levels.schema.json": render("Levels", Levels),
     "problem.schema.json": render("Problem", Problem),
   };

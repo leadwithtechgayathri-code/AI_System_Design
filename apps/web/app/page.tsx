@@ -73,8 +73,8 @@ export default function Home() {
         <section id="path" className="home-wrap home-section" aria-labelledby="path-title">
           <h2 id="path-title">Your learning path</h2>
           <p className="home-lead">
-            Go from top to bottom. Each level builds on the one before it. Your progress is saved in
-            this browser.
+            Go from top to bottom. Each lesson prepares you for the problem after it. Your progress
+            is saved in this browser.
           </p>
           <ol className="home-path">
             {levels.map((l) => {

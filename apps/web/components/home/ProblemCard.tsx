@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useProgress } from "@/features/review/useProgress";
-import { nextProblem, type PathProblem } from "@/lib/path";
+import { nextItem, type PathItem } from "@/lib/path";
 
-/** One problem on the learning path, with what it teaches and the learner's best score. */
-export function ProblemCard({ problem: p, path }: { problem: PathProblem; path: PathProblem[] }) {
+/** One lesson or problem on the learning path, with what it teaches and the learner's best score. */
+export function ProblemCard({ problem: p, path }: { problem: PathItem; path: PathItem[] }) {
   const progress = useProgress();
   const passed = progress[p.id];
-  const isNext = nextProblem(path, progress)?.id === p.id;
+  const isNext = nextItem(path, progress)?.id === p.id;
   return (
-    <Link href={`/problems/${p.id}`} className={`home-card${isNext ? " is-next" : ""}`}>
+    <Link href={p.href} className={`home-card${isNext ? " is-next" : ""}`}>
       <span className="home-card-head">
         <span className="home-card-title">{p.title}</span>
         {passed ? (
-          <span className="home-badge is-good">✓ Passed · best {passed.best}</span>
+          <span className="home-badge is-good">
+            {p.kind === "lesson" ? "✓ Done" : `✓ Passed · best ${passed.best}`}
+          </span>
         ) : (
           isNext && <span className="home-badge">Start here</span>
         )}

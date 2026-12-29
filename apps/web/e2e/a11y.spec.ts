@@ -3,7 +3,12 @@ import { openDesignTab } from "./canvas";
 import { PROBLEM } from "./paths";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", PROBLEM, "/problems/why-is-my-ai-feature-slow"];
+const PAGES = [
+  "/",
+  PROBLEM,
+  "/problems/why-is-my-ai-feature-slow",
+  "/lessons/how-a-question-travels",
+];
 
 for (const scheme of ["light", "dark"] as const) {
   for (const path of PAGES) {

@@ -1,7 +1,7 @@
 import "server-only";
 import { loadContent } from "@lab/content/load";
-import type { Problem } from "@lab/content";
-import type { PathProblem } from "./path";
+import type { Lesson, Problem } from "@lab/content";
+import { inLearningOrder, type PathItem } from "./path";
 
 /** All content, validated once per server process (at build time for static pages). */
 export function content() {
@@ -17,18 +17,20 @@ export function levelLabel(id: Problem["level"]): string {
   return level ? `${level.id} ${level.name}` : id;
 }
 
-/** Every problem in learning order: by level, then by its place in the level. */
-export function learningPath(): PathProblem[] {
-  return [...content().problems]
-    .sort((a, b) => a.level.localeCompare(b.level) || a.order - b.order)
-    .map(({ id, title, level, type, minutes, summary, learn }) => ({
-      id,
-      title,
-      level,
-      levelLabel: levelLabel(level),
-      type,
-      minutes,
-      summary,
-      learn,
-    }));
+export function getLesson(id: string): Lesson | undefined {
+  return content().lessons.find((l) => l.id === id);
+}
+
+/** Every lesson and problem in learning order. */
+export function learningPath(): PathItem[] {
+  const { lessons, problems } = content();
+  return inLearningOrder(lessons, problems).map((x): PathItem => {
+    const { title, level, minutes, summary, learn } = x;
+    const common = { title, level, levelLabel: levelLabel(level), minutes, summary, learn };
+    if ("blocks" in x) {
+      const id = `lesson/${x.id}`;
+      return { ...common, kind: "lesson", id, href: `/lessons/${x.id}`, type: "Lesson" };
+    }
+    return { ...common, kind: "problem", id: x.id, href: `/problems/${x.id}`, type: x.type };
+  });
 }

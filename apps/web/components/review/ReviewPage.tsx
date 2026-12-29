@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { StatusIcon } from "@/components/results/StatusIcon";
 import { useLab } from "@/features/design/LabProvider";
 import { useProgress } from "@/features/review/useProgress";
-import { nextProblem, type PathProblem } from "@/lib/path";
+import { nextItem, type PathItem } from "@/lib/path";
 import { countWord } from "@/lib/words";
 import { ScoreRing } from "./ScoreRing";
 import "./review.css";
@@ -23,7 +23,7 @@ function Bar({ share, neutral = false }: { share: number; neutral?: boolean }) {
 }
 
 /** The design review: score, dimensions, feedback, follow-up, reference, and where to go next. */
-export function ReviewPage({ path }: { path: PathProblem[] }) {
+export function ReviewPage({ path }: { path: PathItem[] }) {
   const lab = useLab();
   const { problem, catalogue, flow, sim } = lab;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -36,10 +36,10 @@ export function ReviewPage({ path }: { path: PathProblem[] }) {
   if (!flow.review) return null;
 
   const { result: r, notes } = flow.review;
-  const inLevel = path.filter((p) => p.level === problem.level);
+  const inLevel = path.filter((p) => p.kind === "problem" && p.level === problem.level);
   const levelLabel = inLevel[0]!.levelLabel;
   const passedHere = inLevel.filter((p) => p.id in progress).length;
-  const next = nextProblem(path, progress, problem.id);
+  const next = nextItem(path, progress, problem.id);
   const rubricShare = Math.round(
     problem.pass.rubricWeight * problem.rubric.reduce((t, d) => t + d.max, 0),
   );
@@ -68,15 +68,15 @@ export function ReviewPage({ path }: { path: PathProblem[] }) {
               <p className="lab-review-next">
                 {next ? (
                   <>
-                    <Link href={`/problems/${next.id}`} className="lab-btn lab-btn-primary">
-                      Next problem →
+                    <Link href={next.href} className="lab-btn lab-btn-primary">
+                      Next {next.kind} →
                     </Link>
                     <span>
                       {next.title} · {next.levelLabel} · About {next.minutes} min
                     </span>
                   </>
                 ) : (
-                  <span>You have passed every problem available so far. Well done!</span>
+                  <span>You have passed everything available so far. Well done!</span>
                 )}
               </p>
             )}

@@ -100,6 +100,26 @@ const cases: Case[] = [
     expected: `${F} → guidedRun.steps: the guided run must end with a submit step`,
   },
   {
+    name: "a lesson question with no correct answer",
+    file: "lessons/how-a-question-travels.json",
+    mutate: (j) => set(j, ["check", 0, "options", 1, "correct"], false),
+    expected:
+      "content/lessons/how-a-question-travels.json → check[0].options: mark exactly one option as correct",
+  },
+  {
+    name: "a lesson that leads to a problem that does not exist",
+    file: "lessons/how-a-question-travels.json",
+    mutate: (j) => set(j, ["problem"], "nope"),
+    expected: 'content/lessons/how-a-question-travels.json → problem: no L1 problem "nope"',
+  },
+  {
+    name: "an ordering exercise that gives itself away",
+    file: "lessons/how-a-question-travels.json",
+    mutate: (j) => set(j, ["blocks", 4, "steps"], ["a", "b", "c"]),
+    expected:
+      "content/lessons/how-a-question-travels.json → blocks[4].steps: the right order is also alphabetical",
+  },
+  {
     name: "a negative component cost",
     file: "components.json",
     mutate: (j) => set(j, ["components", 1, "monthlyCost"], -5),

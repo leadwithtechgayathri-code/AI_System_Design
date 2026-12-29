@@ -8,7 +8,7 @@ Name: "ProDev_AI System Design Lab" (final; defined in `apps/web/lib/site.ts`). 
 
 - Master plan: `docs/PLAN.md` (summary of the full plan doc)
 - Simulation and scoring rules: `docs/SIMULATION_SPEC.md`; this is the source of truth for every number the engine uses
-- Current release tasks: `docs/R0_TASKS.md`
+- Current release tasks: `docs/R1_TASKS.md` (Release 0: `docs/R0_TASKS.md`)
 - Working prototype: `prototype/index.html`. One-file HTML that shows the agreed flow, interactions, animations and look. Port its behaviour; do not copy its code structure.
 
 ## Stack
@@ -20,20 +20,20 @@ Name: "ProDev_AI System Design Lab" (final; defined in `apps/web/lib/site.ts`). 
 | Canvas | React Flow (`@xyflow/react`) |
 | Animation | Framer Motion for UI; SVG + requestAnimationFrame for packets |
 | Simulation | `packages/sim-engine`: pure TypeScript, no React, no DOM; runs in a Web Worker |
-| Content | `content/` folder: problems and components as JSON, lessons as MDX |
+| Content | `content/` folder: problems, lessons and components as JSON, checked by Zod |
 | Tests | Vitest (engine and logic), Playwright (flows) |
-| Backend (from Release 1) | FastAPI + PostgreSQL in `apps/api`; not needed in Release 0 |
+| Backend | None: no login or accounts; progress stays in the browser |
 | Hosting | Vercel for `apps/web` |
 
 ## Folder layout
 
 ```
 apps/web/                 Next.js site
-apps/api/                 FastAPI (Release 1+)
 packages/sim-engine/      analyze(), model(), trip(), scoring; fully unit-tested
 packages/ui/              shared components and design tokens
 content/components.json   component catalogue with simulation values
 content/problems/*.json   one file per problem, following the 15-part template
+content/lessons/*.json    one file per lesson
 prototype/                reference prototype, never imported
 docs/                     plan, specs, tasks
 ```
