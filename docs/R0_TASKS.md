@@ -65,10 +65,10 @@ Work in this order. Finish each task's acceptance checks before starting the nex
 8. **Second problem and checks**
    - [x] Add problem #3 "Why is my AI feature slow?" (L1, Fix) as content only, with no new code (`content/problems/why-is-my-ai-feature-slow.json`; its reference numbers are checked by the engine tests)
    - [x] Playwright: solve both problems by mouse and by keyboard only; axe accessibility scan with no serious issues
-   - [ ] Deploy to a Vercel preview (planned next)
+   - [x] Deploy to Vercel: https://ai-system-design-psi.vercel.app (every push to `main` deploys)
    - Done when: the R0 gate holds (one problem runs end to end) and the preview link works
      - [x] R0 gate: both problems run end to end (returns-policy bot scores 90, the slow-feature problem 93), in CI
-     - [ ] Preview link works
+     - [x] The public link works: the learner, solve and simulation tests pass against it
 
 9. **Learner review** (added after an end-user review, before the public preview)
    - [x] Home page: what the site is for, how a problem works, a learning path in level order with "Start here", and the building blocks explained
