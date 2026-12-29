@@ -1,5 +1,5 @@
 /**
- * Simulation engine for AI System Design Lab.
+ * Simulation engine for ProDev_AI System Design Lab.
  * Pure TypeScript: no React, no DOM, no file system. Runs in a Web Worker.
  * Every number comes from the catalogue and problem passed in (see content/).
  */

@@ -44,7 +44,7 @@ export default function Home() {
               </p>
               <StartButton path={path} />
               <p className="home-small">
-                New to this? You need no experience, nothing to install and no sign-up.
+                Free for everyone. You need no experience, nothing to install and no sign-up.
               </p>
             </div>
             <HeroDiagram />

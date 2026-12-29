@@ -41,7 +41,7 @@ test("a new learner: home → first problem → pass → next problem, and progr
   await page.getByRole("link", { name: "Next problem →" }).click();
   await expect(page).toHaveURL("/problems/returns-policy-bot");
 
-  await page.getByRole("link", { name: /AI System Design Lab/ }).click();
+  await page.getByRole("link", { name: /ProDev_AI System Design Lab/ }).click();
   await expect(page).toHaveURL("/");
   await page.reload();
   await expect(page.getByRole("link", { name: /Why is my AI feature slow/ })).toContainText(

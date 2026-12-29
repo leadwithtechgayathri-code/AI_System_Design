@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site";
 import { AuthorRibbon } from "./AuthorRibbon";
 import { ProgressSteps } from "./ProgressSteps";
 import type { ReactNode } from "react";
@@ -36,7 +37,8 @@ export function Header({ step, progress }: { step?: StepId; progress?: ReactNode
         className="flex min-h-11 items-center gap-2.5 font-display text-base font-bold focus-visible:outline-on-head split:text-lg"
       >
         <Logo />
-        AI System Design Lab
+        {/* Wraps to two lines where space is tight, so the ribbon and steps still fit. */}
+        <span className="max-w-[17ch] leading-tight min-[1300px]:max-w-none">{SITE_NAME}</span>
         <span className="sr-only"> home</span>
       </Link>
       {steps && (

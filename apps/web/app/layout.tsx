@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
+import { SITE_NAME } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -19,7 +20,7 @@ const interTight = Inter_Tight({
 });
 
 export const metadata: Metadata = {
-  title: "AI System Design Lab",
+  title: SITE_NAME,
   description: "Learn AI system design by building, simulating and reviewing architectures.",
 };
 

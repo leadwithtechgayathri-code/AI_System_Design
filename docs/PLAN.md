@@ -26,6 +26,10 @@ Problem types: Build, Fix, Scale, Cut the cost, Survive the incident, Trade-off 
 | R3 Engineer level | 21–28 | L3 path, case studies, reference comparison, progress radar | Two AI engineers validate L3 |
 | R4 Architect level | 29–36 | L4 path, interview mode, portfolio, trainer cohorts | One trainer runs a cohort |
 
+## Decided
+
+Site name: ProDev_AI System Design Lab · Price: free
+
 ## Open decisions
 
-Site name and domain · branding · free or freemium · reviewer LLM provider · FastAPI host · R0 start date · launch languages · relationship to the workforce thinking site.
+Domain · branding · reviewer LLM provider · FastAPI host · R0 start date · launch languages · relationship to the workforce thinking site.

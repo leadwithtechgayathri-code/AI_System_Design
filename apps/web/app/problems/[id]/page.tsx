@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Brief } from "@/components/brief/Brief";
 import { ProblemWorkspace } from "@/components/canvas/ProblemWorkspace";
 import { content, getProblem, learningPath, levelLabel } from "@/lib/content";
+import { SITE_NAME } from "@/lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -14,7 +15,7 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const problem = getProblem((await params).id);
-  return { title: problem ? `${problem.title} · AI System Design Lab` : "AI System Design Lab" };
+  return { title: problem ? `${problem.title} · ${SITE_NAME}` : SITE_NAME };
 }
 
 export default async function ProblemPage({ params }: Props) {

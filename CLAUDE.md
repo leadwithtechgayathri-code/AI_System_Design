@@ -1,8 +1,8 @@
-# AI System Design Lab
+# ProDev_AI System Design Lab
 
 Interactive website where learners, from freshers to architects, learn AI system design by building architectures on a canvas, running them in a live simulation and getting a scored design review.
 
-Working title: "AI System Design Lab" (final name and domain not decided yet). Independent site, not part of Quantix AI Labs.
+Name: "ProDev_AI System Design Lab" (final; defined in `apps/web/lib/site.ts`). Free for learners. Domain not decided yet; live at https://ai-system-design-psi.vercel.app. Independent site, not part of Quantix AI Labs.
 
 ## Source documents
 
