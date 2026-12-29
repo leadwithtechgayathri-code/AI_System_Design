@@ -77,7 +77,7 @@ test("submit with notes: the review scores the guided design 90", async ({ page 
     "5 / 5",
   ]);
   await expect(page.locator("[data-score]")).toHaveText("90");
-  await expect(page.locator("[data-progress]")).toHaveText("1 / 8");
+  await expect(page.locator("[data-progress]")).toHaveText("1 / 1");
   await expect(page.locator(".lab-feedback").getByText(NOTES)).toBeVisible();
   await expect(page.getByText(/Your cache serves about 35% of questions/)).toBeVisible();
   await expect(page.getByRole("row", { name: /Guardrail/ })).toContainText("✕ Missing");

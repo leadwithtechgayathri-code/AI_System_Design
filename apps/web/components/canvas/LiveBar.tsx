@@ -6,7 +6,7 @@ const W = 160;
 const H = 34;
 const MAX_S = 5;
 
-/** Live counters and the response-time chart, as in the prototype. Decorative: results are announced elsewhere. */
+/** Counters and the response-time chart of the current or last run. Decorative: results are announced elsewhere. */
 export function LiveBar() {
   const { sim, problem } = useLab();
   const { sent, answered, hits, failed, latencies } = sim.tally;

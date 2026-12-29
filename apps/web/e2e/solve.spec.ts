@@ -100,11 +100,11 @@ test.describe("solve both problems with the keyboard only", () => {
   });
 });
 
-test("the second problem is content only: it has no guided run, and the home page lists both", async ({
+test("the second problem is content only, with its own guided run; home lists both", async ({
   page,
 }) => {
   await openSlow(page);
-  await expect(page.getByRole("button", { name: "Watch a guided run" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Watch a guided run" })).toBeVisible();
   await expect(page.getByRole("list", { name: "About this problem" })).toContainText("L1 Fresher");
   await page.goto("/");
   await expect(page.getByRole("link", { name: /Why is my AI feature slow\?/ })).toContainText(

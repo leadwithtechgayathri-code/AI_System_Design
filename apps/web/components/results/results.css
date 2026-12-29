@@ -28,7 +28,7 @@
   height: 28px;
   background: var(--line);
 }
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .lab-sep {
     display: none;
   }
@@ -108,7 +108,7 @@
 .lab-spark-area {
   fill: color-mix(in srgb, var(--accent) 14%, transparent);
 }
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .lab-counts {
     margin-left: 0;
   }
@@ -236,7 +236,12 @@
 .lab-node-status {
   position: absolute;
   right: 0;
-  bottom: -24px;
+  bottom: -27px;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: 6px;
+  /* Solid, so a wire passing behind never crosses the words. */
+  background: var(--bg);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -337,7 +342,7 @@
   gap: 8px;
   margin-top: 6px;
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 13px;
 }
 .lab-badge {
   display: inline-flex;
@@ -457,4 +462,13 @@
   50% {
     transform: scale(0.93);
   }
+}
+
+/* In the results panel the traffic summary needs no bar around it. */
+[data-panel="results"] .lab-live {
+  padding: 0;
+  border: 0;
+}
+[data-panel="results"] .lab-counts {
+  margin-left: 0;
 }

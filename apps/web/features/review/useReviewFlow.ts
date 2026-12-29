@@ -5,7 +5,7 @@ import type { Review } from "@lab/sim-engine";
 import { useCallback, useState } from "react";
 import type { Message } from "@/features/design/LabProvider";
 import type { SimState } from "@/features/sim/useSimRunner";
-import { sessionProgress } from "./progress";
+import { recordPass } from "./progress";
 
 export type ReviewFlow = {
   hintsLeft: number;
@@ -46,7 +46,7 @@ export function useReviewFlow({ problem, design, sim, say, setStep }: Args): Rev
       const result = await sim.review(design, notes.trim());
       setSubmitOpen(false);
       if (!result) return;
-      if (result.pass) sessionProgress.record(problem.id, problem.level);
+      if (result.pass) recordPass(problem.id, problem.level, result.score);
       setReview({ result, notes: notes.trim() });
       setStep("review");
     },

@@ -119,6 +119,29 @@
                 "type": "number",
                 "minimum": 0
               },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
+              },
               "canBeTarget": {
                 "type": "boolean",
                 "const": false
@@ -131,6 +154,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "canBeTarget"
             ],
             "additionalProperties": false
@@ -161,6 +185,29 @@
                 "type": "number",
                 "minimum": 0
               },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
+              },
               "capacityRps": {
                 "type": "number",
                 "exclusiveMinimum": 0
@@ -177,6 +224,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "capacityRps",
               "baseLatencyMs"
             ],
@@ -208,6 +256,29 @@
                 "type": "number",
                 "minimum": 0
               },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
+              },
               "latencyMs": {
                 "type": "number",
                 "minimum": 0
@@ -224,6 +295,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "latencyMs",
               "capacityMultiplier"
             ],
@@ -254,6 +326,29 @@
               "monthlyCost": {
                 "type": "number",
                 "minimum": 0
+              },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
               },
               "hitRate": {
                 "type": "number",
@@ -288,6 +383,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "hitRate",
               "lookupMs",
               "hitLatencyMs"
@@ -320,6 +416,29 @@
                 "type": "number",
                 "minimum": 0
               },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
+              },
               "retrievalMs": {
                 "type": "number",
                 "minimum": 0
@@ -340,6 +459,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "retrievalMs",
               "tokenMultiplier",
               "sideTripMs"
@@ -372,6 +492,29 @@
                 "type": "number",
                 "minimum": 0
               },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
+              },
               "latencyMs": {
                 "type": "number",
                 "minimum": 0
@@ -389,6 +532,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "latencyMs",
               "smallShare"
             ],
@@ -419,6 +563,29 @@
               "monthlyCost": {
                 "type": "number",
                 "minimum": 0
+              },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
               },
               "defaultTier": {
                 "type": "string",
@@ -535,6 +702,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "defaultTier",
               "tiers"
             ],
@@ -566,6 +734,29 @@
                 "type": "number",
                 "minimum": 0
               },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
+              },
               "latencyMs": {
                 "type": "number",
                 "minimum": 0
@@ -581,6 +772,7 @@
               "icon",
               "paletteLabel",
               "monthlyCost",
+              "explain",
               "latencyMs",
               "blocksInjection"
             ],
@@ -611,6 +803,29 @@
               "monthlyCost": {
                 "type": "number",
                 "minimum": 0
+              },
+              "explain": {
+                "type": "object",
+                "properties": {
+                  "does": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "useWhen": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "watchOut": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "does",
+                  "useWhen",
+                  "watchOut"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -619,7 +834,8 @@
               "subtitle",
               "icon",
               "paletteLabel",
-              "monthlyCost"
+              "monthlyCost",
+              "explain"
             ],
             "additionalProperties": false
           }

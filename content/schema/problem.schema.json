@@ -42,6 +42,23 @@
       "exclusiveMinimum": 0,
       "maximum": 9007199254740991
     },
+    "order": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "learn": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "scenario": {
       "type": "string",
       "minLength": 1
@@ -1044,10 +1061,15 @@
               "text": {
                 "type": "string",
                 "minLength": 1
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": [
-              "text"
+              "text",
+              "answer"
             ],
             "additionalProperties": false
           }
@@ -1320,6 +1342,38 @@
                 "properties": {
                   "do": {
                     "type": "string",
+                    "const": "setTier"
+                  },
+                  "node": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "small",
+                      "large"
+                    ]
+                  },
+                  "waitMs": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "do",
+                  "node",
+                  "tier"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "do": {
+                    "type": "string",
                     "const": "submit"
                   },
                   "notes": {
@@ -1349,6 +1403,9 @@
     "level",
     "type",
     "minutes",
+    "order",
+    "summary",
+    "learn",
     "scenario",
     "requirements",
     "constraints",

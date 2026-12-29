@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 import { NODE } from "@/features/design/board";
 import { componentDef, paletteLabel } from "@/features/design/labels";
 import { useLab } from "@/features/design/LabProvider";
+import { ComponentGuide } from "./ComponentGuide";
 import { ComponentIcon } from "./icons";
 
 type Kind = Exclude<ComponentKind, "client">;
@@ -63,7 +64,10 @@ export function Palette() {
 
   return (
     <div className="lab-palette" role="group" aria-label="Components to add">
-      <span className="lab-palette-label">Add a component</span>
+      <span className="lab-palette-label">
+        <b>Add a component</b>
+        <ComponentGuide />
+      </span>
       {lab.problem.palette.map(({ kind, tier }) => {
         const label = paletteLabel(catalogue, kind, tier);
         return (
@@ -72,6 +76,7 @@ export function Palette() {
             type="button"
             className="lab-pal"
             aria-label={`Add ${label}`}
+            title={componentDef(catalogue, kind).explain.does}
             disabled={lab.locked}
             onPointerDown={(e: PointerEvent) => {
               if (e.button === 0)

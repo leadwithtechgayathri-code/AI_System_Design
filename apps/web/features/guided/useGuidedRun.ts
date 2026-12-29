@@ -14,6 +14,8 @@ const center = (el: Element | null): Pt | null => {
   if (!el) return null;
   el.scrollIntoView({ block: "nearest", inline: "nearest" });
   const r = el.getBoundingClientRect();
+  // Hidden (for example in another tab on a phone): nothing to point at.
+  if (r.width === 0) return null;
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 };
 /** The pointer element, rendered by <GuidedCursor>. */
@@ -174,6 +176,13 @@ export function useGuidedRun() {
           return m.x === s.to[0] && m.y === s.to[1];
         });
       }
+      if (s.do === "setTier") {
+        const node = id(s.node);
+        const tier = () => latest.current.state.design.nodes.find((x) => x.id === node)?.tier;
+        await press(`[data-node-id="${node}"] .lab-tier`);
+        if (tier() !== s.tier) latest.current.dispatch({ type: "toggleTier", id: node });
+        await until(() => tier() === s.tier);
+      }
       if (s.do === "submit") {
         await press(".lab-results-submit");
         await latest.current.flow.submit(s.notes);
@@ -187,6 +196,7 @@ export function useGuidedRun() {
     lab.flow.backToDesign();
     lab.reset();
     lab.setGuiding(true);
+    lab.setTab("design");
     at.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     try {
       await frame();

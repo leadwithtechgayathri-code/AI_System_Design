@@ -120,6 +120,12 @@ export const ProblemShape = z.strictObject({
   level: LevelId,
   type: ProblemType,
   minutes: z.int().positive(),
+  /** Position within its level on the learning path. */
+  order: z.int().positive(),
+  /** One line for the learning path card. */
+  summary: text,
+  /** What the learner will be able to do afterwards. */
+  learn: list,
   // 2. Scenario
   scenario: text,
   // 3–4. Requirements
@@ -212,7 +218,8 @@ export const ProblemShape = z.strictObject({
     worksFallback: text,
     gaps: z.array(Message),
     senior: z.array(Message),
-    followUp: z.array(Message).min(1),
+    /** The first that applies is asked; `answer` is a sample answer to compare with. */
+    followUp: z.array(Message.extend({ answer: text })).min(1),
   }),
   // 15. Level variants
   variants: z.array(z.strictObject({ level: LevelId, summary: text })).default([]),

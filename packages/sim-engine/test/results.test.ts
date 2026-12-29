@@ -193,7 +193,9 @@ describe("score", () => {
 
   it("has no follow-up question when none applies", () => {
     const none = withProblem((p) => {
-      p.debrief.followUp = [{ if: { kind: "flag", flag: "guard" }, text: "Guarded?" }];
+      p.debrief.followUp = [
+        { if: { kind: "flag", flag: "guard" }, text: "Guarded?", answer: "Yes." },
+      ];
     });
     expect(score(ctx(reference("start"), "", none)).followUp).toBeUndefined();
   });

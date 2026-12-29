@@ -15,8 +15,8 @@ describe("fitBoard", () => {
     expect(fitBoard(1200, 520, false)).toMatchObject({ zoom: 1, x: 120 });
   });
 
-  it("never goes below 80% on a laptop, scrolling instead", () => {
-    expect(fitBoard(600, 520, false)).toMatchObject({ zoom: 0.8, width: 768, x: 0 });
+  it("never goes below 65% on a laptop, scrolling instead", () => {
+    expect(fitBoard(600, 520, false)).toMatchObject({ zoom: 0.65, width: 624, x: 0 });
   });
 
   it("uses the full width on a phone, never below 75%", () => {

@@ -204,7 +204,7 @@ function checkGuidedRun(p: z.output<typeof ProblemShape>, ctx: Ctx): void {
       need(s.from, "from");
       need(s.to, "to");
     }
-    if (s.do === "move") need(s.node, "node");
+    if (s.do === "move" || s.do === "setTier") need(s.node, "node");
     if (s.do === "run" && !scenarios.has(s.scenario)) {
       issue(
         ctx,

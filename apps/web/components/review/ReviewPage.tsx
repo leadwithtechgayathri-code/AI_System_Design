@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { StatusIcon } from "@/components/results/StatusIcon";
 import { useLab } from "@/features/design/LabProvider";
-import { sessionProgress } from "@/features/review/progress";
+import { useProgress } from "@/features/review/useProgress";
+import { nextProblem, type PathProblem } from "@/lib/path";
 import { countWord } from "@/lib/words";
 import { ScoreRing } from "./ScoreRing";
 import "./review.css";
@@ -20,17 +22,12 @@ function Bar({ share, neutral = false }: { share: number; neutral?: boolean }) {
   );
 }
 
-/** The design review, as in the prototype: score, dimensions, feedback, follow-up, reference and progress. */
-export function ReviewPage({
-  levels,
-}: {
-  levels: { id: string; name: string; pass: { problems: number; of: number } }[];
-}) {
+/** The design review: score, dimensions, feedback, follow-up, reference, and where to go next. */
+export function ReviewPage({ path }: { path: PathProblem[] }) {
   const lab = useLab();
   const { problem, catalogue, flow, sim } = lab;
   const heading = useRef<HTMLHeadingElement>(null);
-  // Re-render when a problem is passed elsewhere in the session.
-  useSyncExternalStore(sessionProgress.subscribe, sessionProgress.version, sessionProgress.version);
+  const progress = useProgress();
   // Next frame: closing the submit dialog first returns focus to its opener.
   useEffect(() => {
     const id = requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
@@ -39,9 +36,10 @@ export function ReviewPage({
   if (!flow.review) return null;
 
   const { result: r, notes } = flow.review;
-  const level = levels.find((l) => l.id === problem.level)!;
-  const passedHere = sessionProgress.passedIn(level.id);
-  const next = levels[levels.indexOf(level) + 1];
+  const inLevel = path.filter((p) => p.level === problem.level);
+  const levelLabel = inLevel[0]!.levelLabel;
+  const passedHere = inLevel.filter((p) => p.id in progress).length;
+  const next = nextProblem(path, progress, problem.id);
   const rubricShare = Math.round(
     problem.pass.rubricWeight * problem.rubric.reduce((t, d) => t + d.max, 0),
   );
@@ -63,9 +61,25 @@ export function ReviewPage({
               {countWord(r.dimensions.length)} dimensions ({rubricShare}%) and ran all{" "}
               {countWord(stressCount)} stress tests.{" "}
               {r.pass
-                ? "This problem counts towards your level."
+                ? "Your pass is saved in this browser."
                 : `You need ${problem.pass.passScore} to pass.`}
             </p>
+            {r.pass && (
+              <p className="lab-review-next">
+                {next ? (
+                  <>
+                    <Link href={`/problems/${next.id}`} className="lab-btn lab-btn-primary">
+                      Next problem →
+                    </Link>
+                    <span>
+                      {next.title} · {next.levelLabel} · About {next.minutes} min
+                    </span>
+                  </>
+                ) : (
+                  <span>You have passed every problem available so far. Well done!</span>
+                )}
+              </p>
+            )}
           </div>
         </section>
 
@@ -81,19 +95,16 @@ export function ReviewPage({
                 <Bar share={d.points / d.max} />
               </div>
             ))}
-            <h3 className="mt-6">
-              {level.id} {level.name} progress
-            </h3>
+            <h3 className="mt-6">{levelLabel} progress</h3>
             <div className="lab-dim">
               <span>Problems passed</span>
               <b data-progress>
-                {passedHere} / {level.pass.of}
+                {passedHere} / {inLevel.length}
               </b>
-              <Bar share={passedHere / level.pass.of} neutral />
+              <Bar share={passedHere / inLevel.length} neutral />
             </div>
             <p className="mt-1.5 text-sm text-quiet">
-              Pass {level.pass.problems} problems and the capstone to reach{" "}
-              {next ? `${next.id} ${next.name}` : "the top level"}.
+              Counts the {levelLabel} problems available today. More are on the way.
             </p>
           </section>
 
@@ -139,13 +150,20 @@ export function ReviewPage({
                   <br />
                   {r.followUp}
                 </p>
-                <label className="sr-only" htmlFor="followup-answer">
-                  Your answer to the follow-up question
+                <label className="mb-1.5 block text-sm text-quiet" htmlFor="followup-answer">
+                  Write your own answer first, then compare. This is practice: it is not scored or
+                  saved.
                 </label>
                 <textarea
                   id="followup-answer"
                   placeholder="Answer as you would in a design review"
                 />
+                <details className="mt-2">
+                  <summary className="cursor-pointer py-2 text-[15px] font-semibold">
+                    Compare with a sample answer
+                  </summary>
+                  <p className="mt-1 text-[15px]">{r.followUpAnswer}</p>
+                </details>
               </div>
             )}
           </section>
@@ -181,7 +199,11 @@ export function ReviewPage({
         </section>
 
         <div className="lab-actions mt-6">
-          <button type="button" className="lab-btn lab-btn-primary" onClick={flow.backToDesign}>
+          <button
+            type="button"
+            className={`lab-btn ${r.pass ? "" : "lab-btn-primary"}`}
+            onClick={flow.backToDesign}
+          >
             Back to the design
           </button>
           <button
@@ -194,6 +216,9 @@ export function ReviewPage({
           >
             Try the problem again
           </button>
+          <Link href="/#path" className="lab-btn">
+            All problems
+          </Link>
         </div>
         <p className="mt-4 border-t border-line pt-3 text-[13px] text-quiet">
           This review is rule-based and scored against a fixed rubric. Simulated numbers are

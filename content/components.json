@@ -22,7 +22,12 @@
       "icon": "client",
       "paletteLabel": "Users",
       "monthlyCost": 0,
-      "canBeTarget": false
+      "canBeTarget": false,
+      "explain": {
+        "does": "The people using your product. Every request starts here.",
+        "useWhen": "Always: there is one on every board.",
+        "watchOut": "Requests only leave Users; nothing can connect back into them."
+      }
     },
     {
       "kind": "app",
@@ -32,7 +37,12 @@
       "paletteLabel": "App server",
       "monthlyCost": 1500,
       "capacityRps": 25,
-      "baseLatencyMs": 60
+      "baseLatencyMs": 60,
+      "explain": {
+        "does": "Your own code. It receives each question, prepares the prompt and calls the other parts.",
+        "useWhen": "Always. It keeps API keys and prompts out of the user’s browser.",
+        "watchOut": "One server handles about 25 requests a second. Beyond that, requests start to fail."
+      }
     },
     {
       "kind": "lb",
@@ -42,7 +52,12 @@
       "paletteLabel": "Load balancer",
       "monthlyCost": 1000,
       "latencyMs": 5,
-      "capacityMultiplier": 8
+      "capacityMultiplier": 8,
+      "explain": {
+        "does": "Shares traffic across several copies of the app server and adds copies when it gets busy.",
+        "useWhen": "Traffic can jump, such as on a sale day.",
+        "watchOut": "Costs money every month, so skip it if one server already copes with your busiest day."
+      }
     },
     {
       "kind": "cache",
@@ -53,7 +68,12 @@
       "monthlyCost": 2000,
       "hitRate": 0.35,
       "lookupMs": 15,
-      "hitLatencyMs": [30, 110]
+      "hitLatencyMs": [30, 110],
+      "explain": {
+        "does": "Remembers past answers. A question close enough to an earlier one gets the saved answer at once.",
+        "useWhen": "Many people ask the same things in different words.",
+        "watchOut": "It only helps if requests pass through it, and saved answers can go out of date."
+      }
     },
     {
       "kind": "vector",
@@ -64,7 +84,12 @@
       "monthlyCost": 4000,
       "retrievalMs": 150,
       "tokenMultiplier": 1.2,
-      "sideTripMs": 160
+      "sideTripMs": 160,
+      "explain": {
+        "does": "Stores your documents so the app can find the passages that match a question and give them to the model.",
+        "useWhen": "Answers must come from your own documents, not the model’s memory.",
+        "watchOut": "Adds a little time and longer prompts, which cost more."
+      }
     },
     {
       "kind": "router",
@@ -74,7 +99,12 @@
       "paletteLabel": "Model router",
       "monthlyCost": 500,
       "latencyMs": 10,
-      "smallShare": 0.7
+      "smallShare": 0.7,
+      "explain": {
+        "does": "Looks at each question and sends easy ones to a small model and hard ones to a large model.",
+        "useWhen": "Questions vary a lot in difficulty.",
+        "watchOut": "It needs both a small and a large model connected to it."
+      }
     },
     {
       "kind": "llm",
@@ -99,6 +129,11 @@
           "dwellMs": 850,
           "answerLatencyMs": [3100, 4100]
         }
+      },
+      "explain": {
+        "does": "The AI model that writes the answer. Large models handle harder questions; small ones are faster and cheaper.",
+        "useWhen": "Always: choose the smallest size that answers well enough.",
+        "watchOut": "It is usually the slowest and most expensive step in the whole design."
       }
     },
     {
@@ -109,7 +144,12 @@
       "paletteLabel": "Guardrail",
       "monthlyCost": 1500,
       "latencyMs": 80,
-      "blocksInjection": true
+      "blocksInjection": true,
+      "explain": {
+        "does": "Checks each message before the model sees it and blocks attempts to trick the model.",
+        "useWhen": "The public can type anything, or the model can see private data.",
+        "watchOut": "Adds a short check to every message."
+      }
     },
     {
       "kind": "mon",
@@ -117,7 +157,12 @@
       "subtitle": "Traces and cost",
       "icon": "mon",
       "paletteLabel": "Monitoring",
-      "monthlyCost": 1000
+      "monthlyCost": 1000,
+      "explain": {
+        "does": "Records response times, costs and answers so you notice problems after launch.",
+        "useWhen": "Anything real people rely on.",
+        "watchOut": "It does not make the design faster; it shows you when something goes wrong."
+      }
     }
   ]
 }

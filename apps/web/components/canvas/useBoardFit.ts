@@ -15,13 +15,13 @@ export type Fit = {
 
 /**
  * Scales the 960×520 board to the canvas, as the prototype does: fit on a laptop (never below
- * 80%), full width on a phone (never below 75%; scroll sideways to see the rest).
+ * 65%), full width on a phone (never below 75%; scroll sideways to see the rest).
  */
 export function fitBoard(width: number, height: number, narrow: boolean): Fit {
   const fit = narrow
     ? width / BOARD.width
     : Math.min(width / BOARD.width, height / BOARD.height, 1.2);
-  const zoom = Math.max(narrow ? 0.75 : 0.8, fit);
+  const zoom = Math.max(narrow ? 0.75 : 0.65, fit);
   const w = Math.max(width, BOARD.width * zoom);
   const h = narrow ? BOARD.height * zoom + 16 : Math.max(height, BOARD.height * zoom);
   return {
@@ -40,7 +40,7 @@ export function useBoardFit(ref: RefObject<HTMLElement | null>): Fit | null {
     const el = ref.current;
     if (!el) return;
     const measure = () =>
-      setFit(fitBoard(el.clientWidth, el.clientHeight, window.innerWidth <= 900));
+      setFit(fitBoard(el.clientWidth, el.clientHeight, window.innerWidth <= 1180));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);

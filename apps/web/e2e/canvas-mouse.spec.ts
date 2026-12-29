@@ -26,7 +26,7 @@ test("click a palette item to add it to its slot", async ({ page }) => {
   await page.getByRole("button", { name: "Add Semantic cache" }).click();
   await expect(node(page, "n1")).toHaveAccessibleName("Semantic cache");
   expect(await boardPos(page, "n1")).toEqual({ x: 390, y: 350 });
-  await expect(coach(page)).toHaveText("Component added");
+  await expect(coach(page)).toHaveText(/ added$/);
   await expect(page.locator('[aria-current="step"]')).toContainText("Design");
 });
 

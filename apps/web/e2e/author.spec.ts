@@ -34,6 +34,6 @@ test("author ribbon opens the LinkedIn profile safely in a new tab, by keyboard 
   );
   await expect(ribbon).toHaveAttribute("target", "_blank");
   await expect(ribbon).toHaveAttribute("rel", /noopener/);
-  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
   await expect(ribbon).toBeFocused();
 });

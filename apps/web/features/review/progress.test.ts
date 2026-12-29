@@ -1,21 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { sessionProgress } from "./progress";
+import { parseProgress, withPass } from "./progress";
 
-describe("sessionProgress", () => {
-  it("counts each problem once, within its level, and notifies listeners", () => {
-    let calls = 0;
-    const off = sessionProgress.subscribe(() => calls++);
-    const v = sessionProgress.version();
-    sessionProgress.record("a", "L2");
-    sessionProgress.record("a", "L2");
-    sessionProgress.record("b", "L1");
-    expect([
-      sessionProgress.passedIn("L2"),
-      sessionProgress.passedIn("L1"),
-      sessionProgress.passedIn("L3"),
-    ]).toEqual([1, 1, 0]);
-    expect(sessionProgress.version()).toBe(v + 2);
-    expect(calls).toBe(2);
-    off();
+describe("saved progress", () => {
+  it("reads what was saved", () => {
+    const p = withPass({}, "slow", "L1", 93);
+    expect(parseProgress(JSON.stringify(p))).toEqual({ slow: { level: "L1", best: 93 } });
+  });
+  it("keeps the best score", () => {
+    const p = withPass(withPass({}, "slow", "L1", 93), "slow", "L1", 75);
+    expect(p.slow!.best).toBe(93);
+  });
+  it("ignores missing, broken or unexpected data", () => {
+    for (const bad of [null, "", "{", "null", "3", '{"a":null}', '{"a":{"level":1,"best":2}}'])
+      expect(parseProgress(bad)).toEqual({});
   });
 });

@@ -69,3 +69,10 @@ Work in this order. Finish each task's acceptance checks before starting the nex
    - Done when: the R0 gate holds (one problem runs end to end) and the preview link works
      - [x] R0 gate: both problems run end to end (returns-policy bot scores 90, the slow-feature problem 93), in CI
      - [ ] Preview link works
+
+9. **Learner review** (added after an end-user review, before the public preview)
+   - [x] Home page: what the site is for, how a problem works, a learning path in level order with "Start here", and the building blocks explained
+   - [x] Guidance: a three-step checklist that marks the next step; every component explained in plain words (`explain` in `components.json`), in a guide and when it is added; a guided run for the L1 problem
+   - [x] Honest progress: steps are ticked only when done; passes are saved in the browser (replaces "memory only"); counts use the problems that exist; "Next problem" after a pass; a sample answer to compare the follow-up with
+   - [x] Layout: the whole design and all components visible at 1366×768; live counters replace the palette while a run plays; Brief / Design / Results tabs at 1180px and below
+   - [ ] Try it with two or three real learners

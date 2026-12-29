@@ -1,8 +1,10 @@
 "use client";
 
-import type { Catalogue, Levels, Problem } from "@lab/content";
+import type { Catalogue, Problem } from "@lab/content";
 import { ReactFlowProvider } from "@xyflow/react";
 import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
+import type { PathProblem } from "@/lib/path";
 import { Money } from "@/components/results/Money";
 import { RunLog } from "@/components/results/RunLog";
 import { StressTests } from "@/components/results/StressTests";
@@ -23,13 +25,59 @@ import { LiveProgress } from "./LiveProgress";
 import { Palette } from "./Palette";
 import { Toolbar } from "./Toolbar";
 
-type Props = { catalogue: Catalogue; problem: Problem; levels: Levels["levels"]; brief: ReactNode };
+type Props = {
+  catalogue: Catalogue;
+  problem: Problem;
+  /** Every problem in learning order, for "Next problem". */
+  path: PathProblem[];
+  brief: ReactNode;
+};
 
-function Body({ brief, levels }: { brief: ReactNode; levels: Props["levels"] }) {
-  const { flow } = useLab();
-  const guided = useGuidedRun();
+function ResultsPanel() {
+  const { sim } = useLab();
   return (
-    <AppShell progress={<LiveProgress />}>
+    <>
+      <h2 className="text-lg font-bold">Targets</h2>
+      <p className="mt-1 text-[15px] text-quiet">
+        {sim.normal
+          ? "Results of your last run. The black mark on each bar is the target."
+          : "Press Run simulation to measure the design against these."}
+      </p>
+      <Targets />
+      <SubmitButton />
+      <StressTests />
+      {!sim.running && sim.tally.sent > 0 && (
+        <section className="mt-6" aria-labelledby="traffic-title">
+          <h3 id="traffic-title" className="mb-2 text-base font-bold">
+            Traffic in the last run
+          </h3>
+          <LiveBar />
+        </section>
+      )}
+      <Money />
+      <RunLog />
+      <Connections />
+    </>
+  );
+}
+
+function Body({ brief, path }: { brief: ReactNode; path: PathProblem[] }) {
+  const { flow, sim, setTab } = useLab();
+  const guided = useGuidedRun();
+  const running = sim.running !== null;
+  return (
+    <AppShell
+      progress={<LiveProgress />}
+      skip={
+        flow.review
+          ? { href: "#main", label: "Skip to the review" }
+          : {
+              href: "#stage",
+              label: "Skip to the design canvas",
+              onClick: () => flushSync(() => setTab("design")),
+            }
+      }
+    >
       {/* The workspace stays mounted under the review so the design and its results are kept. */}
       <div hidden={!!flow.review} className="contents">
         <Workspace
@@ -39,28 +87,18 @@ function Body({ brief, levels }: { brief: ReactNode; levels: Props["levels"] }) 
             <>
               <Toolbar onGuide={guided.available ? guided.toggle : undefined} />
               <Coach />
-              <LiveBar />
               <DesignCanvas />
-              <Palette />
+              {/* While a run plays, live counters take the palette's place: it is locked anyway. */}
+              <div className={`lab-bottom${running ? " is-running" : ""}`}>
+                <Palette />
+                {running && <LiveBar />}
+              </div>
             </>
           }
-          results={
-            <>
-              <h2 className="text-lg font-bold">Targets</h2>
-              <p className="mt-1 text-[15px] text-quiet">
-                Run the simulation to measure your design.
-              </p>
-              <Targets />
-              <SubmitButton />
-              <StressTests />
-              <Money />
-              <RunLog />
-              <Connections />
-            </>
-          }
+          results={<ResultsPanel />}
         />
       </div>
-      {flow.review && <ReviewPage levels={levels} />}
+      {flow.review && <ReviewPage path={path} />}
       <SubmitDialog />
       <GuidedCursor />
     </AppShell>
@@ -68,11 +106,11 @@ function Body({ brief, levels }: { brief: ReactNode; levels: Props["levels"] }) 
 }
 
 /** The interactive problem page: brief, design canvas and results sharing one design state, then the review. */
-export function ProblemWorkspace({ catalogue, problem, levels, brief }: Props) {
+export function ProblemWorkspace({ catalogue, problem, path, brief }: Props) {
   return (
     <LabProvider catalogue={catalogue} problem={problem}>
       <ReactFlowProvider>
-        <Body brief={brief} levels={levels} />
+        <Body brief={brief} path={path} />
       </ReactFlowProvider>
     </LabProvider>
   );

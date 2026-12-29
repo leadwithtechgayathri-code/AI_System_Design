@@ -195,3 +195,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.lab-review-head .lab-review-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+}

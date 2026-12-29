@@ -22,6 +22,8 @@ type Args = {
   design: Design;
   say(m: Message): void;
   onStart(): void;
+  /** The run finished; `met` when this design meets every target. */
+  onEnd(met: boolean): void;
 };
 
 export type SimState = {
@@ -44,7 +46,7 @@ export type SimState = {
   registerPlayer(p: PacketPlayer | null): void;
 };
 
-export function useSimRunner({ catalogue, problem, design, say, onStart }: Args): SimState {
+export function useSimRunner({ catalogue, problem, design, say, onStart, onEnd }: Args): SimState {
   const reduced = useReducedMotion();
   const client = useRef<SimClient | null>(null);
   const player = useRef<PacketPlayer | null>(null);
@@ -114,14 +116,16 @@ export function useSimRunner({ catalogue, problem, design, say, onStart }: Args)
 
       if (result.stress) {
         const s = result.stress;
+        onEnd(passed === design);
         setStress((prev) => ({ ...prev, [scenario]: s }));
         setLog([{ tone: s.survived ? "ok" : "no", text: s.message }, ...result.log]);
         say(
           s.survived
-            ? { title: "Stress test survived", text: `${s.message}.` }
+            ? { title: "Stress test survived", text: `${s.message}.`, action: "results" }
             : {
                 title: "Stress test failed",
-                text: `${s.message}. Stress tests do not block submission, but the reviewer runs them too.`,
+                text: `${s.message}. You can still submit, but the reviewer runs this test too.`,
+                action: "results",
               },
         );
         return;
@@ -130,6 +134,7 @@ export function useSimRunner({ catalogue, problem, design, say, onStart }: Args)
       setLog(result.log);
       const missed = result.targets.filter((t) => !t.met);
       setPassed(missed.length === 0 ? design : null);
+      onEnd(missed.length === 0);
       const total = result.targets.length;
       say(
         missed.length === 0
@@ -145,7 +150,7 @@ export function useSimRunner({ catalogue, problem, design, say, onStart }: Args)
             },
       );
     },
-    [running, problem, catalogue, design, reduced, say, onStart],
+    [running, problem, catalogue, design, reduced, passed, say, onStart, onEnd],
   );
 
   const registerPlayer = useCallback((p: PacketPlayer | null) => {

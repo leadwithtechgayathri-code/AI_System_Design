@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AuthorRibbon } from "./AuthorRibbon";
 import { ProgressSteps } from "./ProgressSteps";
 import type { ReactNode } from "react";
@@ -29,11 +30,15 @@ function Logo() {
 export function Header({ step, progress }: { step?: StepId; progress?: ReactNode }) {
   const steps = progress ?? (step && <ProgressSteps current={step} />);
   return (
-    <header className="flex flex-wrap items-center gap-x-2 gap-y-2.5 split:gap-x-6 bg-head px-[max(2vw,16px)] py-2.5 text-on-head">
-      <div className="flex items-center gap-2.5 font-display text-base font-bold split:text-lg">
+    <header className="flex flex-wrap items-center gap-x-2 gap-y-1 split:gap-x-6 bg-head px-[max(2vw,16px)] py-1.5 text-on-head">
+      <Link
+        href="/"
+        className="flex min-h-11 items-center gap-2.5 font-display text-base font-bold focus-visible:outline-on-head split:text-lg"
+      >
         <Logo />
         AI System Design Lab
-      </div>
+        <span className="sr-only"> home</span>
+      </Link>
       {steps && (
         <nav aria-label="Problem steps" className="order-2 split:order-none split:ml-auto">
           {steps}
@@ -46,7 +51,7 @@ export function Header({ step, progress }: { step?: StepId; progress?: ReactNode
         <AuthorRibbon />
       </div>
       {/* Narrow screens: ends the first row after the ribbon (the margin cancels the extra row gap). */}
-      <span aria-hidden="true" className="order-1 -mt-2.5 h-0 basis-full split:hidden" />
+      <span aria-hidden="true" className="order-1 -mt-1 h-0 basis-full split:hidden" />
     </header>
   );
 }

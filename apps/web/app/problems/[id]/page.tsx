@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Brief } from "@/components/brief/Brief";
 import { ProblemWorkspace } from "@/components/canvas/ProblemWorkspace";
-import { content, getProblem, levelLabel } from "@/lib/content";
+import { content, getProblem, learningPath, levelLabel } from "@/lib/content";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -24,7 +24,7 @@ export default async function ProblemPage({ params }: Props) {
     <ProblemWorkspace
       catalogue={content().catalogue}
       problem={problem}
-      levels={content().levels.levels}
+      path={learningPath()}
       brief={
         <Brief problem={problem} levelLabel={levelLabel(problem.level)} titleId="problem-title" />
       }

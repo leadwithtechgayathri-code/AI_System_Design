@@ -23,6 +23,7 @@ export const GuidedStep = z.discriminatedUnion("do", [
   z.strictObject({ do: z.literal("connect"), from: Id, to: Id, ...pause }),
   z.strictObject({ do: z.literal("disconnect"), from: Id, to: Id, ...pause }),
   z.strictObject({ do: z.literal("move"), node: Id, to: Point, ...pause }),
+  z.strictObject({ do: z.literal("setTier"), node: Id, tier: LlmTier, ...pause }),
   z.strictObject({ do: z.literal("submit"), notes: text }),
 ]);
 export type GuidedStep = z.infer<typeof GuidedStep>;

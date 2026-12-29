@@ -5,7 +5,7 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  padding: 12px 16px;
+  padding: 8px 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -45,10 +45,9 @@
   display: flex;
   gap: 14px;
   align-items: flex-start;
-  /* Room for the step label, title and three lines of text (19.5 + 24 + 2 + 3 × 22.5, plus
-     padding and border), so the canvas does not jump as messages change. */
-  min-height: 138px;
-  padding: 12px 16px;
+  /* Room for a title and three lines of text, so the canvas does not jump as messages change. */
+  min-height: 108px;
+  padding: 10px 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -70,32 +69,46 @@
   stroke-width: 2;
   stroke-linecap: round;
 }
+.lab-coach-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
 .lab-coach small {
-  display: block;
   color: var(--quiet);
   font-size: 13px;
   font-weight: 500;
 }
 .lab-coach b {
-  display: block;
   font-size: 16px;
 }
 .lab-coach-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   flex: none;
   align-self: center;
   margin-left: auto;
 }
 .lab-coach p {
+  flex-basis: 100%;
   margin: 2px 0 0;
   color: var(--quiet);
-  font-size: 15px;
+  font-size: 14px;
 }
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .lab-coach {
+    flex-direction: column;
+    gap: 10px;
     min-height: 0;
   }
   .lab-coach-icon {
     display: none;
+  }
+  .lab-coach-action {
+    align-self: flex-start;
+    margin-left: 0;
   }
 }
 
@@ -322,26 +335,48 @@
 
 .lab-palette {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 12px 16px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
 .lab-palette-label {
-  flex: none;
-  align-self: center;
-  margin-right: 4px;
-  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 14px;
+}
+.lab-palette-label b {
+  font-weight: 600;
+}
+.lab-guide-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab-guide-open svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .lab-pal {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border: 1.5px dashed var(--wire);
   border-radius: var(--card-radius);
   background: var(--surface);
@@ -389,4 +424,162 @@
   gap: 8px;
   padding: 4px 0;
   font-size: 14px;
+}
+
+/* The strip under the canvas: the palette, or live counters while a run plays. */
+.lab-bottom {
+  position: relative;
+}
+.lab-bottom.is-running .lab-palette {
+  visibility: hidden;
+}
+.lab-bottom .lab-live {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+/* Small screens: one panel at a time. */
+.lab-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.lab-tabs button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  border-bottom: 3px solid transparent;
+  color: var(--quiet);
+  font-size: 15px;
+  font-weight: 500;
+}
+.lab-tabs button[aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 700;
+}
+.lab-tabs button > span {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--brand);
+  font-size: 13px;
+}
+
+/* The learner's checklist in the brief. */
+.lab-tasks {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+.lab-tasks h2 {
+  margin-bottom: 8px;
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 700;
+}
+.lab-tasks li {
+  display: flex;
+  gap: 9px;
+  padding: 5px 0;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.lab-tasks li b {
+  font-weight: 500;
+}
+.lab-tasks .is-next {
+  color: var(--ink);
+}
+.lab-tasks .is-next b {
+  font-weight: 700;
+}
+.lab-task-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.is-next .lab-task-mark {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.is-done .lab-task-mark {
+  color: var(--good);
+}
+.lab-next {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+.lab-task-help {
+  display: block;
+  margin-top: 2px;
+  color: var(--quiet);
+}
+
+/* Component guide */
+.lab-guide {
+  width: min(680px, calc(100% - 24px));
+  max-height: min(80dvh, 760px);
+  overflow-y: auto;
+}
+.lab-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lab-guide .lab-guide-head h3 {
+  margin: 0;
+}
+.lab-guide li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.lab-guide ul {
+  margin-top: 12px;
+}
+.lab-guide h4 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+.lab-guide li p {
+  margin: 3px 0 0;
+}
+.lab-guide li p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Controls that only make sense while panels are shown one at a time. */
+@media (min-width: 1181px) {
+  .lab-small-only {
+    display: none;
+  }
 }

@@ -1,4 +1,6 @@
 import type { Problem } from "@lab/content";
+import Link from "next/link";
+import { TaskList } from "./TaskList";
 import { countWord } from "@/lib/words";
 
 type Props = { problem: Problem; levelLabel: string; titleId: string };
@@ -24,6 +26,12 @@ export function Brief({ problem, levelLabel, titleId }: Props) {
   const targets = problem.requirements.targets.length;
   return (
     <>
+      <Link
+        href="/#path"
+        className="-mt-2 mb-1 inline-flex min-h-11 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
+      >
+        ← All problems
+      </Link>
       <h1 id={titleId} className="text-[25px] font-bold text-brand">
         {problem.title}
       </h1>
@@ -33,6 +41,8 @@ export function Brief({ problem, levelLabel, titleId }: Props) {
         <li className={`${tag} border-line bg-surface text-quiet`}>About {problem.minutes} min</li>
       </ul>
       <p className="text-[15px]">{problem.scenario}</p>
+
+      <TaskList />
 
       <Section title="Requirements" items={problem.requirements.functional} />
       <Section title="Constraints" items={problem.constraints} />

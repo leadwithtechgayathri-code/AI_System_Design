@@ -48,10 +48,11 @@ test("keyboard: skip link first, then header controls in order", async ({ page }
   await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("button", { name: "Watch a guided run" })).toBeFocused();
 
-  await page.reload();
+  await page.goto(PROBLEM);
   for (const name of ["System", "Light", "Dark"]) {
     await page.keyboard.press("Tab");
-    if (name === "System") await page.keyboard.press("Tab");
+    // Skip link and home link come first.
+    if (name === "System") for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name })).toBeFocused();
   }
   await page.keyboard.press("Enter");

@@ -1,25 +1,55 @@
 {
   "$schema": "./schema/levels.schema.json",
   "levels": [
-    { "id": "L0", "name": "Foundations", "scale": "Concepts", "pass": { "problems": 6, "of": 8 } },
+    {
+      "id": "L0",
+      "name": "Foundations",
+      "scale": "Concepts",
+      "goal": "Know the building blocks of an AI product and what each one does.",
+      "pass": {
+        "problems": 6,
+        "of": 8
+      }
+    },
     {
       "id": "L1",
       "name": "Fresher",
       "scale": "Up to 1,000 users",
-      "pass": { "problems": 6, "of": 8 }
+      "goal": "Find what is slow, costly or broken in a small AI feature, and fix it.",
+      "pass": {
+        "problems": 6,
+        "of": 8
+      }
     },
     {
       "id": "L2",
       "name": "Builder",
       "scale": "Up to 100,000 users",
-      "pass": { "problems": 6, "of": 8 }
+      "goal": "Build an AI feature that is accurate, fast and affordable for a growing product.",
+      "pass": {
+        "problems": 6,
+        "of": 8
+      }
     },
     {
       "id": "L3",
       "name": "AI engineer",
       "scale": "Up to 10 million users",
-      "pass": { "problems": 6, "of": 8 }
+      "goal": "Keep AI features reliable and safe for millions of users.",
+      "pass": {
+        "problems": 6,
+        "of": 8
+      }
     },
-    { "id": "L4", "name": "Architect", "scale": "Global", "pass": { "problems": 6, "of": 8 } }
+    {
+      "id": "L4",
+      "name": "Architect",
+      "scale": "Global",
+      "goal": "Design and defend AI platforms that serve the whole world.",
+      "pass": {
+        "problems": 6,
+        "of": 8
+      }
+    }
   ]
 }

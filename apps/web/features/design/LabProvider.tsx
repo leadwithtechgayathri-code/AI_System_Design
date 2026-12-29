@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { nodeLabel } from "./labels";
+import { componentDef, nodeLabel, paletteLabel } from "./labels";
 import {
   canConnect,
   designReducer,
@@ -23,19 +23,18 @@ import {
 } from "./state";
 
 /** A guidance message; `action` adds a button for the next step. */
-export type Message = { title: string; text: string; action?: "hint" | "submit" };
+export type Message = { title: string; text: string; action?: "hint" | "submit" | "results" };
 
 export const MESSAGES = {
-  added: {
-    title: "Component added",
-    text: "Now connect it: drag from its round port to another component, or tap the port and then the target. With a keyboard, press Enter on each. Requests flow along the arrow.",
-  },
   removed: { title: "Component removed", text: "Use Undo if that was a mistake." },
   disconnected: { title: "Connection removed", text: "Use Undo if that was a mistake." },
   cancelled: { title: "Connection cancelled", text: "" },
   undone: { title: "Undone", text: "The last change was reversed." },
   nothingToUndo: { title: "Nothing to undo", text: "This is the design as it started." },
 } as const;
+
+/** Which panel shows on small screens. */
+export type Tab = "brief" | "design" | "results";
 
 type Lab = {
   catalogue: Catalogue;
@@ -72,6 +71,10 @@ type Lab = {
   flow: ReviewFlow;
   /** Whether the current design can be submitted: it met every target and has not changed since. */
   canSubmit: boolean;
+  /** True once the design differs from the one the problem starts with. */
+  edited: boolean;
+  tab: Tab;
+  setTab(tab: Tab): void;
   /** Shows a guidance message. */
   say(m: Message): void;
   /** True while the guided run plays. */
@@ -113,8 +116,25 @@ export function LabProvider({
     setLinkFrom(null);
     dispatch({ type: "step", step: "simulate" });
   }, []);
-  const sim = useSimRunner({ catalogue, problem, design: state.design, say: setMessage, onStart });
+  // Targets still missed: the learner's next job is the design again.
+  const onEnd = useCallback(
+    (met: boolean) => dispatch({ type: "step", step: met ? "simulate" : "design" }),
+    [],
+  );
+  const sim = useSimRunner({
+    catalogue,
+    problem,
+    design: state.design,
+    say: setMessage,
+    onStart,
+    onEnd,
+  });
   const [guiding, setGuiding] = useState(false);
+  const [tab, setTab] = useState<Tab>("brief");
+  const edited = useMemo(
+    () => JSON.stringify(state.design) !== JSON.stringify(problem.canvas.start),
+    [state.design, problem],
+  );
   const setStep = useCallback(
     (step: "simulate" | "review") => dispatch({ type: "step", step }),
     [],
@@ -148,7 +168,12 @@ export function LabProvider({
       dispatch({ type: "add", kind, tier, at });
       setLinkFrom(null);
       // The guided run explains its own steps.
-      if (!guiding) setMessage(MESSAGES.added);
+      if (!guiding) {
+        setMessage({
+          title: `${paletteLabel(catalogue, kind, tier)} added`,
+          text: `${componentDef(catalogue, kind).explain.does} Connect it: drag from a round port to another component, or press Enter on each.`,
+        });
+      }
       setFocusNew(focus);
     },
     startLink(id) {
@@ -213,6 +238,9 @@ export function LabProvider({
     sim,
     flow,
     canSubmit: sim.passed !== null && sim.passed === state.design,
+    edited,
+    tab,
+    setTab,
     say: setMessage,
     guiding,
     setGuiding,

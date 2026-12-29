@@ -8,6 +8,12 @@ const display = {
   paletteLabel: z.string().min(1),
   /** ₹ a month for having the component on the board, connected or not. */
   monthlyCost: z.number().min(0),
+  /** Plain-language teaching text, for someone meeting the component for the first time. */
+  explain: z.strictObject({
+    does: z.string().min(1),
+    useWhen: z.string().min(1),
+    watchOut: z.string().min(1),
+  }),
 };
 
 const ms = z.number().min(0);

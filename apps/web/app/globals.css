@@ -27,8 +27,8 @@
   --radius-card: var(--card-radius);
   --radius-panel: var(--panel-radius);
 
-  --breakpoint-wide: 1181px;
-  --breakpoint-split: 901px;
+  --breakpoint-wide: 1440px;
+  --breakpoint-split: 1181px;
 }
 
 @layer base {

@@ -19,8 +19,15 @@ export async function clickWire(page: Page, from: string, to: string) {
   await page.mouse.click(p.x, p.y);
 }
 
+/** On small screens the canvas is behind the Design tab. */
+export async function openDesignTab(page: Page) {
+  const tab = page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Design" });
+  if (await tab.isVisible()) await tab.click();
+}
+
 export async function openProblem(page: Page) {
   await page.goto(PROBLEM);
+  await openDesignTab(page);
   await expect(node(page, "a")).toBeVisible();
 }
 

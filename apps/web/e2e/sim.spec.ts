@@ -34,7 +34,8 @@ test.describe("results match the spec's reference designs", () => {
       "Every question went to the large model: ₹1,12,500 a month in LLM calls",
     );
     await expect(node(page, "a")).toContainText("48% load");
-    await expect(page.locator('[aria-current="step"]')).toContainText("Simulate");
+    // Targets are missed, so the next job is the design; "Design" is not ticked for doing nothing.
+    await expect(page.locator('[aria-current="step"]')).toHaveText("2Design");
   });
 
   test("+ vector DB + cache: 2.6 s, ₹95,250, Low, 0.2%", async ({ page }) => {
@@ -115,7 +116,8 @@ test.describe("running", () => {
     await page.getByRole("button", { name: "Run simulation" }).click();
     await expect(coach(page)).toHaveText("Simulation running");
     await expect(page.locator(".lab-sim-layer .lab-pk-q").first()).toBeAttached();
-    for (const name of ["Run simulation", "Undo", "Reset", "Add Semantic cache"]) {
+    await expect(page.locator(".lab-palette")).toBeHidden();
+    for (const name of ["Run simulation", "Undo", "Reset"]) {
       await expect(
         page.getByRole("button", {
           name: new RegExp(name === "Run simulation" ? "Running" : name),

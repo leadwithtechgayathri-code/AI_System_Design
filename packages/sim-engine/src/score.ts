@@ -21,6 +21,8 @@ export type Review = {
   gaps: string[];
   senior: string[];
   followUp: string | undefined;
+  /** Sample answer to the follow-up question. */
+  followUpAnswer: string | undefined;
   reference: ReferenceRow[];
   referenceNote: string;
 };
@@ -76,6 +78,7 @@ export function score(ctx: Context): Review {
     gaps: texts(debrief.gaps),
     senior: texts(debrief.senior),
     followUp: followUp && fill(followUp.text, values),
+    followUpAnswer: followUp?.answer,
     reference: reference.rows.map((r) => {
       if (r.yoursText !== undefined) {
         return { label: r.label, reference: r.reference, yours: r.yoursText, included: null };

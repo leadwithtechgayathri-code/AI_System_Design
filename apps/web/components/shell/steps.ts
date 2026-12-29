@@ -8,7 +8,8 @@ export const STEPS = [
 export type StepId = (typeof STEPS)[number]["id"];
 export type StepState = "done" | "current" | "upcoming";
 
-export function stepState(index: number, currentIndex: number): StepState {
-  if (index < currentIndex) return "done";
-  return index === currentIndex ? "current" : "upcoming";
+/** A step is ticked only when the learner has really done it, not because a later one is open. */
+export function stepState(id: StepId, current: StepId, done: ReadonlySet<StepId>): StepState {
+  if (id === current) return "current";
+  return done.has(id) ? "done" : "upcoming";
 }

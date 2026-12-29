@@ -51,7 +51,7 @@ export function ThemeToggle() {
           type="button"
           aria-pressed={current === choice}
           onClick={() => choose(choice)}
-          className={`min-h-11 min-w-11 rounded-full px-3 text-sm focus-visible:outline-on-head ${
+          className={`min-h-11 min-w-11 rounded-full px-2.5 text-[13px] split:px-3 split:text-sm focus-visible:outline-on-head ${
             current === choice ? "bg-on-head text-head font-semibold" : "text-on-head"
           }`}
         >

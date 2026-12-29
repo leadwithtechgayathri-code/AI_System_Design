@@ -55,18 +55,19 @@ export function Toolbar({ onGuide }: { onGuide?: () => void }) {
         Hint ({flow.hintsLeft} left)
       </button>
       <span className="lab-sep" aria-hidden="true" />
-      <button type="button" className="lab-btn" disabled={locked} onClick={undo}>
+      <button type="button" className="lab-btn" title="Undo" disabled={locked} onClick={undo}>
         {UNDO}
-        Undo
+        <span className="max-[1300px]:sr-only">Undo</span>
       </button>
-      <button type="button" className="lab-btn" disabled={locked} onClick={reset}>
+      <button type="button" className="lab-btn" title="Reset" disabled={locked} onClick={reset}>
         {RESET}
-        Reset
+        <span className="max-[1300px]:sr-only">Reset</span>
       </button>
       {onGuide && (
         <button
           type="button"
           className="lab-btn ml-auto"
+          title="Plays a full solution, step by step"
           aria-pressed={guiding}
           disabled={sim.running !== null && !guiding}
           onClick={onGuide}

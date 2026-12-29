@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => openProblem(page));
 test("tap a palette item to add it", async ({ page }) => {
   await page.getByRole("button", { name: "Add Guardrail" }).tap();
   await expect(node(page, "n1")).toHaveAccessibleName("Guardrail");
-  await expect(coach(page)).toHaveText("Component added");
+  await expect(coach(page)).toHaveText(/ added$/);
 });
 
 test("drag a palette item onto the board with a finger", async ({ page }) => {
