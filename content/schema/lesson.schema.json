@@ -165,6 +165,240 @@
             "properties": {
               "type": {
                 "type": "string",
+                "const": "compare"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "intro": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "avg",
+                  "cost",
+                  "err"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "traffic": {
+                "type": "object",
+                "properties": {
+                  "monthlyRequests": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "peakRps": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "monthlyRequests",
+                  "peakRps"
+                ],
+                "additionalProperties": false
+              },
+              "base": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "mix",
+                      "large",
+                      "small"
+                    ]
+                  },
+                  "parts": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "lb",
+                        "cache",
+                        "vector",
+                        "router",
+                        "guard",
+                        "mon"
+                      ]
+                    }
+                  },
+                  "peakRps": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "label",
+                  "model",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              "options": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "model": {
+                      "type": "string",
+                      "enum": [
+                        "mix",
+                        "large",
+                        "small"
+                      ]
+                    },
+                    "parts": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "lb",
+                          "cache",
+                          "vector",
+                          "router",
+                          "guard",
+                          "mon"
+                        ]
+                      }
+                    },
+                    "peakRps": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "model",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "after": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "title",
+              "intro",
+              "metric",
+              "label",
+              "traffic",
+              "base",
+              "options",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "answers"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "intro": {
+                "type": "string",
+                "minLength": 1
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "versions": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sees": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "answer": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "good": {
+                      "type": "boolean"
+                    },
+                    "verdict": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "sees",
+                    "answer",
+                    "good",
+                    "verdict",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "after": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "title",
+              "intro",
+              "question",
+              "versions",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
                 "const": "words"
               },
               "title": {

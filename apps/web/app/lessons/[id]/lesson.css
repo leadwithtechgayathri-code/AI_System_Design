@@ -354,3 +354,60 @@
     gap: 0;
   }
 }
+
+/* Try a change, and same question with different inputs */
+.compare-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.lesson-btn[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--tint);
+  color: var(--brand);
+}
+.lesson h3.compare-label {
+  margin-top: 22px;
+  font-size: 16px;
+}
+.compare-bars {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.compare-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  font-size: 15px;
+}
+.compare-bars .journey-bar {
+  grid-column: 1 / -1;
+}
+.compare-bars .is-latest > span:first-child {
+  font-weight: 700;
+}
+.compare-text {
+  min-height: 54px;
+}
+.lesson-box > .compare-text {
+  margin-top: 16px;
+}
+.lesson-point {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--brand);
+  font-weight: 600;
+}
+.answers-panel {
+  margin-top: 16px;
+}
+.answers-panel p + p {
+  margin-top: 8px;
+}
+.answers-reply {
+  padding: 12px 16px;
+  border-radius: var(--card-radius);
+  background: var(--tint);
+}

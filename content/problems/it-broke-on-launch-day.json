@@ -1,0 +1,795 @@
+{
+  "$schema": "../schema/problem.schema.json",
+  "id": "it-broke-on-launch-day",
+  "title": "It broke on launch day",
+  "level": "L1",
+  "type": "Survive the incident",
+  "minutes": 20,
+  "order": 4,
+  "summary": "An app sent one message to everyone, and more than half the requests failed. Get it ready for the next launch.",
+  "learn": [
+    "Tell an overloaded server from a slow model",
+    "Compare the traffic you expect with what a server can handle",
+    "Share the work across several servers"
+  ],
+  "scenario": "FitBuddy is a fitness app with an AI coach. It worked perfectly in testing. On launch day the team sent one notification to 10,000 people, and they all opened the app within minutes. Requests jumped to 60 a second. More than half of them failed, and the reviews were harsh. The next notification goes out on Friday. Find out what broke, and fix it before then.",
+  "requirements": {
+    "functional": [
+      "Answer short fitness questions in the app",
+      "Keep working while everyone opens the app together",
+      "Peak load of 60 requests a second on launch day (10,000 people a day, one question each)"
+    ],
+    "traffic": {
+      "usersPerDay": 10000,
+      "questionsPerUser": 1,
+      "monthlyRequests": 300000,
+      "peakRps": 60
+    },
+    "targets": [
+      {
+        "id": "err",
+        "metric": "err",
+        "label": "Errors",
+        "targetText": "Target: under 1%",
+        "op": "<",
+        "value": 0.01,
+        "format": "percent",
+        "bar": {
+          "kind": "linear",
+          "max": 0.7,
+          "offset": 0.02,
+          "marker": 0.05
+        }
+      },
+      {
+        "id": "avg",
+        "metric": "avg",
+        "label": "Average response",
+        "targetText": "Target: 1.5 s or less",
+        "op": "<=",
+        "value": 1500,
+        "format": "seconds",
+        "bar": {
+          "kind": "linear",
+          "max": 3000
+        }
+      },
+      {
+        "id": "cost",
+        "metric": "cost",
+        "label": "Monthly cost",
+        "targetText": "Target: ₹15,000 or less",
+        "op": "<=",
+        "value": 15000,
+        "format": "inr",
+        "bar": {
+          "kind": "linear",
+          "max": 20000
+        }
+      }
+    ]
+  },
+  "constraints": [
+    "The monthly bill must stay under ₹15,000",
+    "You have until Friday, so change the design, not the product"
+  ],
+  "engineerThinks": [
+    "How many requests arrive each second?",
+    "How many can one app server handle?",
+    "Is the model failing, or do requests never reach it?",
+    "What happens if the next launch is twice as big?"
+  ],
+  "canvas": {
+    "start": {
+      "nodes": [
+        {
+          "id": "c",
+          "kind": "client",
+          "x": 10,
+          "y": 230
+        },
+        {
+          "id": "a",
+          "kind": "app",
+          "x": 200,
+          "y": 230
+        },
+        {
+          "id": "l1",
+          "kind": "llm",
+          "tier": "small",
+          "x": 790,
+          "y": 230
+        }
+      ],
+      "edges": [
+        ["c", "a"],
+        ["a", "l1"]
+      ]
+    },
+    "subtitles": {
+      "client": "60 a second",
+      "app": "FastAPI"
+    },
+    "intro": {
+      "title": "This is launch day",
+      "text": "Sixty requests arrive every second. Press Run simulation to watch what happens to them."
+    },
+    "resetMessage": "This is the design that broke on launch day. Press Run simulation to see where requests fail."
+  },
+  "palette": [
+    {
+      "kind": "lb",
+      "slot": [105, 90]
+    },
+    {
+      "kind": "cache",
+      "slot": [390, 350]
+    },
+    {
+      "kind": "llm",
+      "tier": "large",
+      "slot": [790, 80]
+    },
+    {
+      "kind": "llm",
+      "tier": "small",
+      "slot": [790, 380]
+    },
+    {
+      "kind": "router",
+      "slot": [580, 350]
+    },
+    {
+      "kind": "guard",
+      "slot": [390, 80]
+    },
+    {
+      "kind": "mon",
+      "slot": [580, 430]
+    }
+  ],
+  "simulation": {
+    "stressTests": [
+      {
+        "id": "spike",
+        "label": "Twice the launch ×2",
+        "description": "The next notification reaches twice as many people: 120 requests a second.",
+        "trafficMultiplier": 2,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "spike"
+        },
+        "survived": [
+          {
+            "text": "The load balancer added more copies; errors stayed at {errPct}%"
+          }
+        ],
+        "failed": [
+          {
+            "text": "The app server was overloaded and {errPctRounded}% of requests failed"
+          }
+        ]
+      },
+      {
+        "id": "outage",
+        "label": "LLM provider outage",
+        "description": "The model’s provider goes down for five minutes.",
+        "largeProviderDown": true,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "outage"
+        },
+        "survived": [
+          {
+            "text": "The router fell back to the other model, so people still got answers"
+          }
+        ],
+        "failed": [
+          {
+            "if": {
+              "kind": "flag",
+              "flag": "cache"
+            },
+            "text": "Only cached answers survived; {errPctRounded}% of people got errors"
+          },
+          {
+            "text": "Every request failed: the design depends on a single model provider"
+          }
+        ]
+      }
+    ],
+    "log": [
+      {
+        "if": {
+          "kind": "metric",
+          "metric": "rho",
+          "op": ">",
+          "value": 1
+        },
+        "tone": "no",
+        "text": "App server at {loadPct}% of capacity: it cannot keep up, so {errPctRounded}% of requests fail"
+      },
+      {
+        "if": {
+          "kind": "metric",
+          "metric": "rho",
+          "op": "<=",
+          "value": 1
+        },
+        "tone": "ok",
+        "text": "App server at {loadPct}% of capacity"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "lb"
+        },
+        "tone": "ok",
+        "text": "The load balancer shares requests across copies of the app server"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "lb",
+          "is": false
+        },
+        "tone": "no",
+        "text": "One app server takes every request"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "cache"
+        },
+        "tone": "info",
+        "text": "Semantic cache answered {cacheHitPct}% of questions, but every request still passes through the app server"
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "large"
+        },
+        "tone": "no",
+        "text": "Every question went to the large model, about 3.6 s each"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "routerActive"
+        },
+        "tone": "ok",
+        "text": "Model router sent {smallSharePct}% of questions to the small model"
+      }
+    ]
+  },
+  "pass": {
+    "targetsWeight": 40,
+    "rubricWeight": 0.6,
+    "passScore": 70
+  },
+  "rubric": [
+    {
+      "id": "requirements-fit",
+      "label": "Requirements fit",
+      "max": 25,
+      "rules": [
+        {
+          "kind": "targetsShare",
+          "points": 25
+        }
+      ]
+    },
+    {
+      "id": "capacity",
+      "label": "Coping with a crowd",
+      "max": 30,
+      "rules": [
+        {
+          "kind": "when",
+          "if": {
+            "kind": "flag",
+            "flag": "lb"
+          },
+          "points": 20
+        },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "scenario",
+            "scenario": "spike"
+          },
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "label": "Cost efficiency",
+      "max": 15,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": {
+                "kind": "metric",
+                "metric": "cost",
+                "op": "<=",
+                "value": 12000
+              },
+              "points": 15
+            },
+            {
+              "if": {
+                "kind": "metric",
+                "metric": "cost",
+                "op": "<=",
+                "value": 15000
+              },
+              "points": 10
+            }
+          ],
+          "else": 3
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture soundness",
+      "max": 15,
+      "rules": [
+        {
+          "kind": "fixed",
+          "points": 10
+        },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "flag",
+            "flag": "mon"
+          },
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "reliability",
+      "label": "Surviving an outage",
+      "max": 5,
+      "rules": [
+        {
+          "kind": "when",
+          "if": {
+            "kind": "scenario",
+            "scenario": "outage"
+          },
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "justification",
+      "label": "Justification",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": {
+                "kind": "notes",
+                "minLength": 60
+              },
+              "points": 10
+            },
+            {
+              "if": {
+                "kind": "notes",
+                "minLength": 1
+              },
+              "points": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "max": 3,
+    "fallback": "where",
+    "items": [
+      {
+        "id": "where",
+        "title": "Where do requests fail?",
+        "text": "Read the run log. One app server handles about 25 requests a second, and 60 are arriving. The rest are turned away before they reach the model.",
+        "when": {
+          "kind": "target",
+          "target": "err",
+          "met": false
+        }
+      },
+      {
+        "id": "lb",
+        "title": "How do you add more servers?",
+        "text": "A load balancer shares requests across several copies of the app server and adds copies when it gets busy. Put it between Users and the app server.",
+        "when": {
+          "kind": "flag",
+          "flag": "lb",
+          "is": false
+        }
+      },
+      {
+        "id": "direct",
+        "title": "Is anyone still going around it?",
+        "text": "Every request should pass through the load balancer. Remove the direct connection from Users to the app server.",
+        "when": {
+          "kind": "flag",
+          "flag": "lb"
+        }
+      }
+    ]
+  },
+  "reference": {
+    "rows": [
+      {
+        "label": "App server",
+        "yours": true
+      },
+      {
+        "label": "Load balancer between Users and the app server",
+        "yours": {
+          "kind": "flag",
+          "flag": "lb"
+        }
+      },
+      {
+        "label": "Small model, or a router with both sizes",
+        "yours": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "model",
+              "is": "small"
+            },
+            {
+              "kind": "flag",
+              "flag": "routerActive"
+            }
+          ]
+        }
+      },
+      {
+        "label": "Monitoring",
+        "reference": "Good to have",
+        "yours": {
+          "kind": "flag",
+          "flag": "mon"
+        }
+      }
+    ],
+    "note": "The model was never the problem: requests were turned away before they reached it. A cache makes answers faster, but every request still needs the app server.",
+    "designs": [
+      {
+        "id": "start",
+        "label": "Launch-day design (one app server)",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 2.3,
+              "cost": 10500,
+              "errPct": 58.3
+            }
+          }
+        ]
+      },
+      {
+        "id": "cache-only",
+        "label": "A cache does not help an overloaded server",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "k",
+              "kind": "cache",
+              "x": 390,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "k"],
+            ["k", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "errPct": 58.3
+            }
+          }
+        ]
+      },
+      {
+        "id": "balanced",
+        "label": "With a load balancer",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "b",
+              "kind": "lb",
+              "x": 105,
+              "y": 90
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "b"],
+            ["b", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 1.2,
+              "cost": 11500,
+              "errPct": 0.2
+            }
+          },
+          {
+            "scenario": "normal",
+            "notes": "One app server handles 25 requests a second and launch day brought 60. The load balancer adds copies, so nobody is turned away.",
+            "expect": {
+              "score": 94
+            }
+          },
+          {
+            "scenario": "spike",
+            "expect": {
+              "errBelowPct": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "debrief": {
+    "passHeadline": "Passed: ready for the next launch",
+    "failHeadline": "Not yet: the next launch would break too",
+    "works": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "lb"
+        },
+        "text": "The load balancer shares the work across copies of the app server, so launch-day requests get through."
+      },
+      {
+        "if": {
+          "kind": "scenario",
+          "scenario": "spike",
+          "survived": true
+        },
+        "text": "It would also cope if the next launch were twice as big."
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "small"
+        },
+        "text": "You kept the small model, which is quick enough for short fitness questions."
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "mon"
+        },
+        "text": "Monitoring will warn you when a server is close to its limit."
+      }
+    ],
+    "worksFallback": "The design works on a quiet day.",
+    "gaps": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "lb",
+          "is": false
+        },
+        "text": "One app server still takes every request, and it can handle only about 25 a second."
+      },
+      {
+        "if": {
+          "kind": "scenario",
+          "scenario": "outage",
+          "survived": false
+        },
+        "text": "With one model provider, an outage stops every answer that is not cached."
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "large"
+        },
+        "text": "The large model is slower and costs far more than short fitness questions need."
+      },
+      {
+        "if": {
+          "kind": "not",
+          "of": {
+            "kind": "notes",
+            "minLength": 60
+          }
+        },
+        "text": "Your notes are short. Say what broke and why your change fixes it."
+      }
+    ],
+    "senior": [
+      {
+        "text": "Test with launch-day traffic before launch day. A load test would have shown this problem in minutes."
+      },
+      {
+        "text": "Send big notifications in small batches, so people do not all arrive in the same minute."
+      }
+    ],
+    "followUp": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "lb"
+        },
+        "text": "The next launch is ten times bigger. What would you check first?",
+        "answer": "The limit of every part, not only the app server. The load balancer adds up to 8 copies, about 200 requests a second, and the model provider has its own limit. Then run a load test at the size you expect."
+      },
+      {
+        "text": "How can you tell an overloaded server from a slow model?",
+        "answer": "Look at errors and at how busy each part is. An overloaded server turns requests away, so errors rise. A slow model makes people wait, but their answers still arrive."
+      }
+    ]
+  },
+  "variants": [],
+  "guidedRun": {
+    "steps": [
+      {
+        "do": "say",
+        "title": "Replay launch day",
+        "text": "Run the design with 60 requests a second and see what happens.",
+        "waitMs": 3000
+      },
+      {
+        "do": "run",
+        "scenario": "normal",
+        "waitMs": 3200
+      },
+      {
+        "do": "say",
+        "title": "The app server is overloaded",
+        "text": "It handles about 25 requests a second. The rest are turned away before they reach the model.",
+        "waitMs": 3600
+      },
+      {
+        "do": "say",
+        "title": "Share the work",
+        "text": "A load balancer goes between Users and the app server, and adds copies when it gets busy.",
+        "waitMs": 3000
+      },
+      {
+        "do": "add",
+        "kind": "lb",
+        "at": [105, 90],
+        "as": "b",
+        "waitMs": 500
+      },
+      {
+        "do": "connect",
+        "from": "c",
+        "to": "b",
+        "waitMs": 300
+      },
+      {
+        "do": "connect",
+        "from": "b",
+        "to": "a",
+        "waitMs": 300
+      },
+      {
+        "do": "disconnect",
+        "from": "c",
+        "to": "a",
+        "waitMs": 600
+      },
+      {
+        "do": "run",
+        "scenario": "normal",
+        "waitMs": 3200
+      },
+      {
+        "do": "say",
+        "title": "Every target is met",
+        "text": "Now try a launch twice as big.",
+        "waitMs": 2600
+      },
+      {
+        "do": "run",
+        "scenario": "spike",
+        "waitMs": 3200
+      },
+      {
+        "do": "submit",
+        "notes": "One app server handles 25 requests a second and launch day brought 60. The load balancer adds copies, so nobody is turned away."
+      }
+    ]
+  }
+}

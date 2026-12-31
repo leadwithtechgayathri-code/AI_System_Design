@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { coach, node, openProblem } from "./canvas";
+import { answerLesson } from "./lessons";
 import { connect, disconnect, runSimulation } from "./sim";
 
 const LESSON = "/lessons/how-a-question-travels";
@@ -15,13 +16,22 @@ test("a new learner: home → first problem → pass → next problem, and progr
   await expect(cards).toHaveText([
     "Meet the building blocks",
     "How a question travels through an AI product",
+    "Where the time goes",
     "Why is my AI feature slow?",
+    "Why AI makes things up",
+    "The bot that invents answers",
+    "What each answer costs",
+    "The bill that doubled",
+    "When everyone arrives at once",
+    "It broke on launch day",
     "Returns-policy support bot",
   ]);
   await page.getByRole("link", { name: "Start learning" }).click();
   await expect(page).toHaveURL(LESSON);
-  await page.getByLabel("The AI model", { exact: true }).check();
-  await page.getByLabel("To keep the secret key safe and prepare the prompt").check();
+  await answerLesson(page, "how-a-question-travels");
+  await page.getByRole("link", { name: "Next lesson →" }).click();
+  await expect(page).toHaveURL("/lessons/where-the-time-goes");
+  await answerLesson(page, "where-the-time-goes");
   await page.getByRole("link", { name: "Next problem →" }).click();
   await expect(page).toHaveURL(SLOW);
 
@@ -41,11 +51,11 @@ test("a new learner: home → first problem → pass → next problem, and progr
 
   await page.locator(".lab-results-submit").click();
   await page.getByRole("button", { name: "Send to reviewer" }).click();
-  await expect(page.locator("[data-progress]")).toHaveText("1 / 1");
+  await expect(page.locator("[data-progress]")).toHaveText("1 / 4");
   await page.getByText("Compare with a sample answer").click();
   await expect(page.getByText(/add a router so they go to a large model/)).toBeVisible();
-  await page.getByRole("link", { name: "Next problem →" }).click();
-  await expect(page).toHaveURL("/problems/returns-policy-bot");
+  await page.getByRole("link", { name: "Next lesson →" }).click();
+  await expect(page).toHaveURL("/lessons/why-ai-makes-things-up");
 
   await page.getByRole("link", { name: /ProDev_AI System Design Lab/ }).click();
   await expect(page).toHaveURL("/");
@@ -55,7 +65,7 @@ test("a new learner: home → first problem → pass → next problem, and progr
   );
   await expect(page.getByRole("link", { name: "Continue learning" })).toHaveAttribute(
     "href",
-    "/problems/returns-policy-bot",
+    "/lessons/why-ai-makes-things-up",
   );
 });
 

@@ -1,0 +1,957 @@
+{
+  "$schema": "../schema/problem.schema.json",
+  "id": "the-bill-that-doubled",
+  "title": "The bill that doubled",
+  "level": "L1",
+  "type": "Cut the cost",
+  "minutes": 25,
+  "order": 3,
+  "summary": "A shopping assistant became popular and its AI bill doubled. Cut it without making the answers worse.",
+  "learn": [
+    "Work out what drives the cost of an AI feature",
+    "Stop paying twice for the same answer",
+    "Send easy questions to a cheaper model"
+  ],
+  "scenario": "KartNest, an online shop, has an assistant that helps people choose products. Customers love it: questions grew from 1,00,000 to 2,00,000 a month, and the bill doubled with them, to about ₹51,500. Many people ask the same things, such as “Which phone has the best camera?” About 7 in 10 questions are easy. The rest need careful comparison, and a small model often gets those wrong. The finance team wants the bill under ₹20,000.",
+  "requirements": {
+    "functional": [
+      "Help customers compare and choose products",
+      "Hard questions must still go to the large model",
+      "Peak load of 8 requests a second (2,00,000 questions a month)"
+    ],
+    "traffic": {
+      "usersPerDay": 6700,
+      "questionsPerUser": 1,
+      "monthlyRequests": 200000,
+      "peakRps": 8
+    },
+    "targets": [
+      {
+        "id": "cost",
+        "metric": "cost",
+        "label": "Monthly cost",
+        "targetText": "Target: ₹20,000 or less",
+        "op": "<=",
+        "value": 20000,
+        "format": "inr",
+        "bar": {
+          "kind": "linear",
+          "max": 55000
+        }
+      },
+      {
+        "id": "avg",
+        "metric": "avg",
+        "label": "Average response",
+        "targetText": "Target: 3 s or less",
+        "op": "<=",
+        "value": 3000,
+        "format": "seconds",
+        "bar": {
+          "kind": "linear",
+          "max": 4000
+        }
+      },
+      {
+        "id": "err",
+        "metric": "err",
+        "label": "Errors",
+        "targetText": "Target: under 1%",
+        "op": "<",
+        "value": 0.01,
+        "format": "percent",
+        "bar": {
+          "kind": "linear",
+          "max": 0.125,
+          "offset": 0.02,
+          "marker": 0.1
+        }
+      }
+    ]
+  },
+  "constraints": [
+    "The monthly bill must stay under ₹20,000",
+    "Answers to hard questions must stay as good as they are today"
+  ],
+  "engineerThinks": [
+    "Which part of the bill is biggest?",
+    "How many questions are we answering again and again?",
+    "Which questions really need the large model?",
+    "Does each new part save more than it costs?"
+  ],
+  "canvas": {
+    "start": {
+      "nodes": [
+        {
+          "id": "c",
+          "kind": "client",
+          "x": 10,
+          "y": 230
+        },
+        {
+          "id": "a",
+          "kind": "app",
+          "x": 200,
+          "y": 230
+        },
+        {
+          "id": "l1",
+          "kind": "llm",
+          "tier": "large",
+          "x": 790,
+          "y": 230
+        }
+      ],
+      "edges": [
+        ["c", "a"],
+        ["a", "l1"]
+      ]
+    },
+    "subtitles": {
+      "client": "6,700 a day",
+      "app": "Node.js"
+    },
+    "intro": {
+      "title": "Popular, and expensive",
+      "text": "Every question goes to the large model, even the easy and repeated ones. Press Run simulation to see where the money goes."
+    },
+    "resetMessage": "This is the assistant as it runs today. Press Run simulation to see where the money goes."
+  },
+  "palette": [
+    {
+      "kind": "cache",
+      "slot": [390, 350]
+    },
+    {
+      "kind": "router",
+      "slot": [580, 350]
+    },
+    {
+      "kind": "llm",
+      "tier": "small",
+      "slot": [790, 380]
+    },
+    {
+      "kind": "llm",
+      "tier": "large",
+      "slot": [790, 80]
+    },
+    {
+      "kind": "lb",
+      "slot": [105, 80]
+    },
+    {
+      "kind": "vector",
+      "slot": [390, 80]
+    },
+    {
+      "kind": "guard",
+      "slot": [200, 80]
+    },
+    {
+      "kind": "mon",
+      "slot": [580, 430]
+    }
+  ],
+  "simulation": {
+    "stressTests": [
+      {
+        "id": "spike",
+        "label": "Weekend sale ×2",
+        "description": "Weekend sale: traffic doubles from 8 to 16 requests a second.",
+        "trafficMultiplier": 2,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "spike"
+        },
+        "survived": [
+          {
+            "text": "One app server copes with 16 requests a second; errors stayed at {errPct}%"
+          }
+        ],
+        "failed": [
+          {
+            "text": "The app server was overloaded and {errPctRounded}% of requests failed"
+          }
+        ]
+      },
+      {
+        "id": "outage",
+        "label": "LLM provider outage",
+        "description": "The model’s provider goes down for five minutes.",
+        "largeProviderDown": true,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "outage"
+        },
+        "survived": [
+          {
+            "text": "The router fell back to the other model, so customers still got answers"
+          }
+        ],
+        "failed": [
+          {
+            "if": {
+              "kind": "flag",
+              "flag": "cache"
+            },
+            "text": "Only cached answers survived; {errPctRounded}% of customers got errors"
+          },
+          {
+            "text": "Every request failed: the design depends on a single model provider"
+          }
+        ]
+      }
+    ],
+    "log": [
+      {
+        "if": {
+          "kind": "metric",
+          "metric": "cost",
+          "op": ">",
+          "value": 0
+        },
+        "tone": "info",
+        "text": "Model calls cost {llmCost} of the {cost} monthly bill"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "cache"
+        },
+        "tone": "ok",
+        "text": "Semantic cache answered {cacheHitPct}% of questions without paying for the model"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "cache",
+          "is": false
+        },
+        "tone": "no",
+        "text": "No cache: repeated questions are paid for every time"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "routerActive"
+        },
+        "tone": "ok",
+        "text": "Model router sent {smallSharePct}% of questions to the small model"
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "large"
+        },
+        "tone": "no",
+        "text": "Every question went to the large model, even the easy ones"
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "small"
+        },
+        "tone": "no",
+        "text": "Hard questions went to the small model too, so customers get worse answers"
+      },
+      {
+        "if": {
+          "kind": "metric",
+          "metric": "rho",
+          "op": "<=",
+          "value": 0.85
+        },
+        "tone": "ok",
+        "text": "App server at {loadPct}% of capacity"
+      }
+    ]
+  },
+  "pass": {
+    "targetsWeight": 30,
+    "rubricWeight": 0.7,
+    "passScore": 75
+  },
+  "rubric": [
+    {
+      "id": "requirements-fit",
+      "label": "Requirements fit",
+      "max": 20,
+      "rules": [
+        {
+          "kind": "targetsShare",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "label": "Good answers to hard questions",
+      "max": 35,
+      "rules": [
+        {
+          "kind": "when",
+          "if": {
+            "kind": "not",
+            "of": {
+              "kind": "model",
+              "is": "small"
+            }
+          },
+          "points": 35
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "label": "Cost efficiency",
+      "max": 15,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": {
+                "kind": "metric",
+                "metric": "cost",
+                "op": "<=",
+                "value": 18000
+              },
+              "points": 15
+            },
+            {
+              "if": {
+                "kind": "metric",
+                "metric": "cost",
+                "op": "<=",
+                "value": 20000
+              },
+              "points": 10
+            }
+          ],
+          "else": 3
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture soundness",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "fixed",
+          "points": 6
+        },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "flag",
+            "flag": "mon"
+          },
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "reliability",
+      "label": "Safety and reliability",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "when",
+          "if": {
+            "kind": "scenario",
+            "scenario": "outage"
+          },
+          "points": 6
+        },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "scenario",
+            "scenario": "spike"
+          },
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "justification",
+      "label": "Justification",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": {
+                "kind": "notes",
+                "minLength": 60
+              },
+              "points": 10
+            },
+            {
+              "if": {
+                "kind": "notes",
+                "minLength": 1
+              },
+              "points": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "max": 3,
+    "fallback": "biggest",
+    "items": [
+      {
+        "id": "quality",
+        "title": "What about the hard questions?",
+        "text": "A small model alone is cheap, but it gets hard questions wrong. Use a router connected to both models, so the hard ones still go to the large one.",
+        "when": {
+          "kind": "model",
+          "is": "small"
+        }
+      },
+      {
+        "id": "biggest",
+        "title": "What is the bill made of?",
+        "text": "Read the run log: nearly all of the money goes on calls to the large model. Make fewer calls, or make them cheaper.",
+        "when": {
+          "kind": "target",
+          "target": "cost",
+          "met": false
+        }
+      },
+      {
+        "id": "repeat",
+        "title": "Are you paying twice?",
+        "text": "Many customers ask the same thing. A semantic cache between the app server and the model reuses the saved answer.",
+        "when": {
+          "kind": "flag",
+          "flag": "cache",
+          "is": false
+        }
+      },
+      {
+        "id": "router",
+        "title": "Does every question need the large model?",
+        "text": "Put a model router in front of the models and connect it to a small one and a large one. Easy questions go to the small model, which costs far less.",
+        "when": {
+          "kind": "model",
+          "is": "large"
+        }
+      }
+    ]
+  },
+  "reference": {
+    "rows": [
+      {
+        "label": "App server",
+        "yours": true
+      },
+      {
+        "label": "Semantic cache on the request path",
+        "yours": {
+          "kind": "flag",
+          "flag": "cache"
+        }
+      },
+      {
+        "label": "Router with a small and a large model",
+        "yours": {
+          "kind": "flag",
+          "flag": "routerActive"
+        }
+      },
+      {
+        "label": "Monitoring",
+        "reference": "Good to have",
+        "yours": {
+          "kind": "flag",
+          "flag": "mon"
+        }
+      }
+    ],
+    "note": "The cache cuts the number of calls and the router cuts the price of each call. Here you need both to meet the budget.",
+    "designs": [
+      {
+        "id": "start",
+        "label": "Starting design (large model for everything)",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "large",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 3.7,
+              "cost": 51500,
+              "errPct": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "id": "cache-only",
+        "label": "Cache only: still over budget",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "k",
+              "kind": "cache",
+              "x": 390,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "large",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "k"],
+            ["k", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 2.4,
+              "cost": 36000
+            }
+          }
+        ]
+      },
+      {
+        "id": "router-only",
+        "label": "Router only: still over budget",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "r",
+              "kind": "router",
+              "x": 580,
+              "y": 230
+            },
+            {
+              "id": "s1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 380
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "large",
+              "x": 790,
+              "y": 120
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "r"],
+            ["r", "s1"],
+            ["r", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 1.9,
+              "cost": 21200
+            }
+          }
+        ]
+      },
+      {
+        "id": "small-only",
+        "label": "Small model only: cheap, but hard questions suffer",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "notes": "Most of the bill was large-model calls. The cache removes repeat calls, and the router sends easy questions to the small model.",
+            "expect": {
+              "cost": 7500,
+              "score": 69
+            }
+          }
+        ]
+      },
+      {
+        "id": "cache-router",
+        "label": "Cache and router",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "k",
+              "kind": "cache",
+              "x": 390,
+              "y": 230
+            },
+            {
+              "id": "r",
+              "kind": "router",
+              "x": 580,
+              "y": 230
+            },
+            {
+              "id": "s1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 380
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "large",
+              "x": 790,
+              "y": 120
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "k"],
+            ["k", "r"],
+            ["r", "s1"],
+            ["r", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 1.3,
+              "cost": 16480,
+              "errPct": 0.2
+            }
+          },
+          {
+            "scenario": "normal",
+            "notes": "Most of the bill was large-model calls. The cache removes repeat calls, and the router sends easy questions to the small model.",
+            "expect": {
+              "score": 97
+            }
+          },
+          {
+            "scenario": "outage",
+            "expect": {
+              "errBelowPct": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "debrief": {
+    "passHeadline": "Passed: a much smaller bill, and still good answers",
+    "failHeadline": "Not yet: the bill is too high or the answers got worse",
+    "works": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "cache"
+        },
+        "text": "The cache answers repeated questions for free, so you stop paying twice."
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "routerActive"
+        },
+        "text": "The router sends easy questions to the cheap model and keeps the large one for hard questions."
+      },
+      {
+        "if": {
+          "kind": "target",
+          "target": "cost"
+        },
+        "text": "The monthly bill is now {cost}, down from about ₹51,500."
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "mon"
+        },
+        "text": "Monitoring will show if the bill starts to climb again."
+      }
+    ],
+    "worksFallback": "The assistant answers every question.",
+    "gaps": [
+      {
+        "if": {
+          "kind": "model",
+          "is": "small"
+        },
+        "text": "Hard questions now go to the small model, which often gets them wrong. The brief asked you to keep those answers good."
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "large"
+        },
+        "text": "Easy questions still use the large model, at about eight times the price."
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "cache",
+          "is": false
+        },
+        "text": "Repeated questions are paid for every time. A cache would remove about a third of the calls."
+      },
+      {
+        "if": {
+          "kind": "not",
+          "of": {
+            "kind": "notes",
+            "minLength": 60
+          }
+        },
+        "text": "Your notes are short. Say what the money was spent on and how your change cuts it."
+      }
+    ],
+    "senior": [
+      {
+        "text": "Track the cost of one answer, not only the monthly total. A total can rise for a good reason: more customers."
+      },
+      {
+        "text": "Decide how long a saved answer stays valid. Prices and stock change every day."
+      }
+    ],
+    "followUp": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "routerActive"
+        },
+        "text": "The router sends a hard question to the small model by mistake. How would you find out?",
+        "answer": "Check a sample of the small model’s answers each week and let customers mark a bad answer. If one kind of question keeps failing, change the router’s rule so it goes to the large model."
+      },
+      {
+        "text": "Questions double again next month. What happens to the bill, and what would you change first?",
+        "answer": "The model cost doubles, because you pay for each call. Look at the biggest part first: reuse repeated answers with a cache, then send easy questions to a cheaper model."
+      }
+    ]
+  },
+  "variants": [],
+  "guidedRun": {
+    "steps": [
+      {
+        "do": "say",
+        "title": "First, find the money",
+        "text": "Run the assistant as it is and read what the bill is made of.",
+        "waitMs": 3000
+      },
+      {
+        "do": "run",
+        "scenario": "normal",
+        "waitMs": 3200
+      },
+      {
+        "do": "say",
+        "title": "It is the model calls",
+        "text": "Nearly the whole bill is the large model. Two ideas: make fewer calls, and make each call cheaper.",
+        "waitMs": 3600
+      },
+      {
+        "do": "add",
+        "kind": "cache",
+        "at": [390, 350],
+        "as": "k",
+        "waitMs": 500
+      },
+      {
+        "do": "connect",
+        "from": "a",
+        "to": "k",
+        "waitMs": 300
+      },
+      {
+        "do": "connect",
+        "from": "k",
+        "to": "l1",
+        "waitMs": 300
+      },
+      {
+        "do": "disconnect",
+        "from": "a",
+        "to": "l1",
+        "waitMs": 600
+      },
+      {
+        "do": "run",
+        "scenario": "normal",
+        "waitMs": 3200
+      },
+      {
+        "do": "say",
+        "title": "Fewer calls, but still too much",
+        "text": "The cache answers about a third of the questions. The rest still go to the large model.",
+        "waitMs": 3600
+      },
+      {
+        "do": "move",
+        "node": "l1",
+        "to": [790, 120],
+        "waitMs": 500
+      },
+      {
+        "do": "add",
+        "kind": "router",
+        "at": [580, 230],
+        "as": "r",
+        "waitMs": 500
+      },
+      {
+        "do": "add",
+        "kind": "llm",
+        "tier": "small",
+        "at": [790, 380],
+        "as": "s1",
+        "waitMs": 500
+      },
+      {
+        "do": "connect",
+        "from": "k",
+        "to": "r",
+        "waitMs": 300
+      },
+      {
+        "do": "connect",
+        "from": "r",
+        "to": "s1",
+        "waitMs": 300
+      },
+      {
+        "do": "connect",
+        "from": "r",
+        "to": "l1",
+        "waitMs": 300
+      },
+      {
+        "do": "disconnect",
+        "from": "k",
+        "to": "l1",
+        "waitMs": 600
+      },
+      {
+        "do": "run",
+        "scenario": "normal",
+        "waitMs": 3200
+      },
+      {
+        "do": "say",
+        "title": "Every target is met",
+        "text": "Easy questions go to the small model, and hard ones still get the large one.",
+        "waitMs": 3600
+      },
+      {
+        "do": "submit",
+        "notes": "Most of the bill was large-model calls. The cache removes repeat calls, and the router sends easy questions to the small model."
+      }
+    ]
+  }
+}

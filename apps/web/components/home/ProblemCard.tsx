@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useProgress } from "@/features/review/useProgress";
 import { nextItem, type PathItem } from "@/lib/path";
 
-/** One lesson or problem on the learning path, with what it teaches and the learner's best score. */
+/** One lesson or problem on the learning path, with its result; the next one to do also lists what it teaches. */
 export function ProblemCard({ problem: p, path }: { problem: PathItem; path: PathItem[] }) {
   const progress = useProgress();
   const passed = progress[p.id];
@@ -25,12 +25,14 @@ export function ProblemCard({ problem: p, path }: { problem: PathItem; path: Pat
         {p.levelLabel} · {p.type} · About {p.minutes} min
       </span>
       <span className="block">{p.summary}</span>
-      <span className="home-learn">
-        <b>You will learn to</b>
-        {p.learn.map((l) => (
-          <span key={l}>{l}</span>
-        ))}
-      </span>
+      {isNext && (
+        <span className="home-learn">
+          <b>You will learn to</b>
+          {p.learn.map((l) => (
+            <span key={l}>{l}</span>
+          ))}
+        </span>
+      )}
     </Link>
   );
 }

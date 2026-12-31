@@ -10,6 +10,8 @@ Work in this order. Finish each stage before starting the next. No stage needs a
 
 ## Stage A: Teach, then practise
 
+Status: tasks 1 to 4 are built and tested on the branch `stage-a-lessons`. Open: the owner’s review of the text in lessons 2 to 5 and the three new problems.
+
 1. **Lesson format and lesson 1**
    - Lesson page: one idea, one picture, one small thing to try, a two-question check, a button to the next step
    - Lessons are content (`content/lessons/*.json`), checked like problems; adding one needs no code

@@ -105,7 +105,8 @@ export function checkContent(dir = findContentDir()): Result<Content> {
 
   const problems = readFolder(join(dir, "problems"), Problem, label, lines);
   const lessons = readFolder(join(dir, "lessons"), Lesson, label, lines);
-  for (const l of lessons) {
+  // Only once every file is valid, so one broken problem is not reported again by its lesson.
+  for (const l of lines.length ? [] : lessons) {
     if (l.problem && !problems.some((p) => p.id === l.problem && p.level === l.level)) {
       lines.push(`content/lessons/${l.id}.json → problem: no ${l.level} problem "${l.problem}"`);
     }

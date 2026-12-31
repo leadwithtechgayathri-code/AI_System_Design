@@ -8,7 +8,7 @@ Learn → Design → Simulate → Review → Level up.
 
 ## Levels
 
-L0 Foundations · L1 Fresher (up to 1,000 users) · L2 Builder (100,000) · L3 AI engineer (10 million) · L4 Architect (global). Placement check sets a level per area. Pass a level: core lessons, 6 of 8 problems at 70+, capstone at 75+.
+L0 Foundations · L1 Fresher (up to 10,000 users) · L2 Builder (100,000) · L3 AI engineer (10 million) · L4 Architect (global). Placement check sets a level per area. Pass a level: core lessons, 6 of 8 problems at 70+, capstone at 75+.
 
 ## Problem template (15 parts)
 

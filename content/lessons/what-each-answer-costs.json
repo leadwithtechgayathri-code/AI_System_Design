@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "what-each-answer-costs",
+  "level": "L1",
+  "order": 4,
+  "title": "What each answer costs",
+  "minutes": 5,
+  "summary": "See how a tiny cost per answer becomes a large monthly bill, and what brings it down.",
+  "learn": [
+    "Explain why an AI bill grows with every question",
+    "Compare the cost of a large and a small model",
+    "Choose between a cache, a small model and a router"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "paragraphs": [
+        "A normal web page costs almost nothing to show one more time. An AI answer is different: you pay the model every time it writes one.",
+        "In this lab, a large model costs about ₹0.25 for each answer and a small one about ₹0.03. That sounds tiny, until 1,00,000 questions arrive in a month."
+      ]
+    },
+    {
+      "type": "compare",
+      "title": "Bring the bill down",
+      "intro": "An app answers 1,00,000 questions a month, all with a large model. Try each change.",
+      "metric": "cost",
+      "label": "Monthly bill",
+      "traffic": {
+        "monthlyRequests": 100000,
+        "peakRps": 4
+      },
+      "base": {
+        "label": "Large model for everything",
+        "model": "large",
+        "text": "Nearly all of this is the model. The app server is a small part."
+      },
+      "options": [
+        {
+          "label": "Save repeated answers",
+          "model": "large",
+          "parts": ["cache"],
+          "text": "Lower. Repeated questions no longer need the model, but new ones still cost the full price."
+        },
+        {
+          "label": "Small model for everything",
+          "model": "small",
+          "text": "The lowest bill, but there is a catch: a small model gets more of the hard questions wrong."
+        },
+        {
+          "label": "Easy to small, hard to large",
+          "model": "mix",
+          "parts": ["router"],
+          "text": "Much lower, and hard questions still get the large model. A router decides where each one goes."
+        }
+      ],
+      "after": "The cheapest design is not always the best one. Look for the lowest bill that still gives good answers."
+    },
+    {
+      "type": "text",
+      "title": "Two ways to save",
+      "paragraphs": [
+        "Make fewer calls: save an answer once and use it again. That is a cache.",
+        "Make each call cheaper: use a small model when the question is easy. A router can choose for you.",
+        "Each new part has its own monthly price, so add it only when it saves more than it costs."
+      ]
+    },
+    {
+      "type": "words",
+      "title": "Three words to know",
+      "words": [
+        {
+          "word": "Token",
+          "means": "A small piece of text, often part of a word. Model providers usually charge by the token."
+        },
+        {
+          "word": "Model call",
+          "means": "One request to a model. Fewer calls means a smaller bill."
+        },
+        {
+          "word": "Router",
+          "means": "A part that sends easy questions to a small model and hard ones to a large model."
+        }
+      ]
+    }
+  ],
+  "check": [
+    {
+      "question": "Your app gets twice as many questions next month. What happens to the model bill?",
+      "options": [
+        {
+          "text": "It stays the same",
+          "why": "That is true for some software, but here you pay for each answer."
+        },
+        {
+          "text": "It roughly doubles",
+          "correct": true,
+          "why": "Yes. Twice the answers means about twice the model cost, unless you change the design."
+        },
+        {
+          "text": "It goes down",
+          "why": "More questions mean more model calls, and each one costs money."
+        }
+      ]
+    },
+    {
+      "question": "Most questions are easy, but some are hard and must be answered well. What fits best?",
+      "options": [
+        {
+          "text": "A small model for everything",
+          "why": "It is the cheapest, but the hard questions would suffer."
+        },
+        {
+          "text": "A large model for everything",
+          "why": "The answers are good, but you pay the high price for easy questions too."
+        },
+        {
+          "text": "A router with a small and a large model",
+          "correct": true,
+          "why": "Yes. Easy questions cost little, and hard ones still get the large model."
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "You pay for every answer, so the bill grows with your traffic.",
+    "A cache means fewer calls; a small model means cheaper calls.",
+    "Aim for the lowest cost that still gives good answers."
+  ],
+  "problem": "the-bill-that-doubled"
+}

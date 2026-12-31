@@ -1,13 +1,16 @@
-import type { Catalogue, ComponentKind, LessonBlock, LlmTier } from "@lab/content";
+import type { ComponentKind, Lesson, LessonBlock } from "@lab/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Answers } from "@/components/lesson/Answers";
+import { Compare } from "@/components/lesson/Compare";
 import { Journey } from "@/components/lesson/Journey";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { OrderExercise } from "@/components/lesson/OrderExercise";
 import { Header } from "@/components/shell/Header";
 import { SkipLink } from "@/components/shell/SkipLink";
-import { content, getLesson, learningPath } from "@/lib/content";
+import { content, getLesson, getProblem, learningPath } from "@/lib/content";
+import { measure, timeOf } from "@/lib/lesson-sim";
 import { SITE_NAME } from "@/lib/site";
 import "./lesson.css";
 
@@ -24,20 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: lesson ? `${lesson.title} · ${SITE_NAME}` : SITE_NAME };
 }
 
-/** How long a component takes, so lessons and simulations always agree. */
-function timeOf(catalogue: Catalogue, kind: ComponentKind, tier: LlmTier = "large"): number {
-  const c = catalogue.components.find((x) => x.kind === kind)!;
-  if (c.kind === "app") return c.baseLatencyMs;
-  if (c.kind === "llm") return c.tiers[tier].latencyMs;
-  if (c.kind === "vector") return c.retrievalMs;
-  if (c.kind === "cache") return c.lookupMs;
-  return "latencyMs" in c ? c.latencyMs : 0;
-}
-
 /** Names a beginner knows, for the parts whose catalogue name is a short technical one. */
 const PLAIN: Partial<Record<ComponentKind, string>> = { client: "User", llm: "AI model" };
 
-function Block({ block: b }: { block: LessonBlock }) {
+function Block({ block: b, lesson }: { block: LessonBlock; lesson: Lesson }) {
   const { catalogue } = content();
   if (b.type === "journey") {
     const stops = b.stops.map((s) => {
@@ -60,6 +53,25 @@ function Block({ block: b }: { block: LessonBlock }) {
       />
     );
   }
+  if (b.type === "compare") {
+    const problem = getProblem(lesson.problem!)!;
+    const bar = (c: typeof b.base) => ({
+      label: c.label,
+      text: c.text,
+      ...measure(catalogue, problem, b, c),
+    });
+    return (
+      <Compare
+        title={b.title}
+        intro={b.intro}
+        label={b.label}
+        base={bar(b.base)}
+        options={b.options.map(bar)}
+        after={b.after}
+      />
+    );
+  }
+  if (b.type === "answers") return <Answers {...b} />;
   if (b.type === "order") return <OrderExercise title={b.title} intro={b.intro} steps={b.steps} />;
   if (b.type === "words") {
     return (
@@ -112,7 +124,7 @@ export default async function LessonPage({ params }: Props) {
           </ul>
         </div>
         {lesson.blocks.map((b, i) => (
-          <Block key={i} block={b} />
+          <Block key={i} block={b} lesson={lesson} />
         ))}
         <LessonCheck item={item} path={path} questions={lesson.check} recap={lesson.recap} />
       </main>

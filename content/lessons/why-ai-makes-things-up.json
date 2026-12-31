@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "why-ai-makes-things-up",
+  "level": "L1",
+  "order": 3,
+  "title": "Why AI makes things up",
+  "minutes": 6,
+  "summary": "See why a model gives a wrong answer with confidence, and how to give it the facts.",
+  "learn": [
+    "Explain why a model invents answers",
+    "Describe how to give a model your own documents",
+    "Say why a bigger model does not solve this"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "paragraphs": [
+        "Imagine a friend who has read thousands of books but never visited your college. Ask when your library opens on Sunday. A careful friend says “I don’t know”. An AI model often gives a time that sounds right.",
+        "It is not lying. A model writes the words that are most likely to come next. If it has never seen the fact, it can still write a sentence that looks like one."
+      ]
+    },
+    {
+      "type": "answers",
+      "title": "Same question, two answers",
+      "intro": "Choose what the model is given, and compare.",
+      "question": "When does the college library open on Sunday?",
+      "versions": [
+        {
+          "label": "Only the question",
+          "sees": "The question, and nothing else",
+          "answer": "The library opens at 9 am on Sundays.",
+          "good": false,
+          "verdict": "Invented",
+          "text": "Many libraries open at 9 am, so this sounds right. But the model has never seen this library’s hours."
+        },
+        {
+          "label": "The question and the right page",
+          "sees": "The question, and a page from the college handbook: “Sunday hours: 11 am to 4 pm.”",
+          "answer": "The library opens at 11 am on Sundays and closes at 4 pm.",
+          "good": true,
+          "verdict": "From the handbook",
+          "text": "It is the same model. This time it could read the fact, so it did not have to guess."
+        }
+      ],
+      "after": "The model did not get smarter. It was given the right page."
+    },
+    {
+      "type": "text",
+      "title": "Finding the right page",
+      "paragraphs": [
+        "You cannot send a whole handbook with every question; it would be slow and costly. So the app first looks up the few passages that match the question, and sends only those.",
+        "The documents are kept in a vector DB, a store that searches by meaning. It can match “Can I study there on Sunday?” with a page titled “Library hours”."
+      ]
+    },
+    {
+      "type": "order",
+      "title": "Your turn: put the steps in order",
+      "intro": "Choose what happens first, then second, and so on.",
+      "steps": [
+        "Someone asks about Sunday hours",
+        "The app finds the matching page",
+        "The question and the page go to the model",
+        "The model answers from the page"
+      ]
+    },
+    {
+      "type": "words",
+      "title": "Three words to know",
+      "words": [
+        {
+          "word": "Hallucination",
+          "means": "An answer the model invented, written as if it were true."
+        },
+        {
+          "word": "Vector DB",
+          "means": "A store for your documents that finds passages by meaning, not only by exact words."
+        },
+        {
+          "word": "RAG",
+          "means": "Short for retrieval-augmented generation: look up the facts first, then write the answer."
+        }
+      ]
+    }
+  ],
+  "check": [
+    {
+      "question": "A shop’s bot invents its delivery times. What should you do first?",
+      "options": [
+        {
+          "text": "Buy a bigger model",
+          "why": "A bigger model has not read the shop’s delivery page either. It would guess in better sentences."
+        },
+        {
+          "text": "Give the model the shop’s delivery page",
+          "correct": true,
+          "why": "Yes. With the right page in front of it, the model no longer has to guess."
+        },
+        {
+          "text": "Ask the bot to be more confident",
+          "why": "It already sounds confident. The problem is that it does not have the facts."
+        }
+      ]
+    },
+    {
+      "question": "Why not send every document with every question?",
+      "options": [
+        {
+          "text": "Models cannot read documents",
+          "why": "They can, and that is what makes this fix work. The question is how much to send."
+        },
+        {
+          "text": "It would be slow and costly",
+          "correct": true,
+          "why": "Yes. More text means more time and money, so the app sends only the passages that match."
+        },
+        {
+          "text": "The model would remember them for next time",
+          "why": "It does not. A model starts fresh each time, so the app sends the right passages with each question."
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "A model writes what sounds likely, even when it does not know.",
+    "Give it the right passage and it can answer from facts.",
+    "A bigger model still has not read your documents."
+  ],
+  "problem": "the-bot-that-invents-answers"
+}

@@ -1,4 +1,4 @@
-import { loadContent } from "@lab/content/load";
+import { loadProblem } from "@lab/content/load";
 import { describe, expect, it } from "vitest";
 import {
   canConnect,
@@ -10,7 +10,7 @@ import {
   type DesignState,
 } from "./state";
 
-const problem = loadContent().problems[0]!;
+const problem = loadProblem("returns-policy-bot");
 const reduce = designReducer(problem);
 const start = () => initialState(problem);
 const apply = (s: DesignState, ...actions: DesignAction[]) => actions.reduce(reduce, s);

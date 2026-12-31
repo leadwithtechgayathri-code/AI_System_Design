@@ -4,7 +4,7 @@ import { simulateRun } from "./run";
 import { nodeStatuses } from "./status";
 
 const content = loadContent();
-const problem = content.problems[0]!;
+const problem = content.problems.find((p) => p.id === "returns-policy-bot")!;
 const sim = { catalogue: content.catalogue, problem };
 const ref = (id: string) => problem.reference.designs.find((d) => d.id === id)!.design;
 const statuses = (id: string, scenario: "normal" | "spike" | "outage") => {

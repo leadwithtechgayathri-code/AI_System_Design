@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "where-the-time-goes",
+  "level": "L1",
+  "order": 2,
+  "title": "Where the time goes",
+  "minutes": 5,
+  "summary": "Try three changes to a slow AI feature and see which ones really help.",
+  "learn": [
+    "Find the slowest step before you change anything",
+    "Tell a change that helps from one that does nothing",
+    "Name two ways to make an AI answer arrive sooner"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "paragraphs": [
+        "Picture a food stall with one cook and two people taking orders. The queue is long because cooking is slow. Would a third person taking orders help?",
+        "No. The food would arrive no sooner. An AI product works the same way: it only gets faster when you improve its slowest step."
+      ]
+    },
+    {
+      "type": "compare",
+      "title": "Which change would you make?",
+      "intro": "This AI feature sends every question to a large model, and people say it is slow. Choose a change to see what happens.",
+      "metric": "avg",
+      "label": "Average time to answer",
+      "traffic": {
+        "monthlyRequests": 60000,
+        "peakRps": 4
+      },
+      "base": {
+        "label": "As it is today",
+        "model": "large",
+        "text": "Almost all of this time is the large model writing the answer."
+      },
+      "options": [
+        {
+          "label": "Add more app servers",
+          "model": "large",
+          "parts": ["lb"],
+          "text": "No real change. The app server was already quick, so more of them do not help."
+        },
+        {
+          "label": "Save repeated answers",
+          "model": "large",
+          "parts": ["cache"],
+          "text": "Better. A repeated question gets its saved answer at once and never waits for the model."
+        },
+        {
+          "label": "Use a smaller model",
+          "model": "small",
+          "text": "Much better. A small model writes far faster, and it is good enough for simple questions."
+        }
+      ],
+      "after": "Two of these changes helped because they dealt with the slow step. One did not, because it improved a part that was already fast."
+    },
+    {
+      "type": "text",
+      "title": "Measure first",
+      "paragraphs": [
+        "First, measure how long each step takes. Then improve the slowest one. Then measure again.",
+        "Many teams skip the first step. They add something new, it changes nothing, and they pay for it every month."
+      ]
+    },
+    {
+      "type": "words",
+      "title": "Three words to know",
+      "words": [
+        {
+          "word": "Latency",
+          "means": "How long someone waits for an answer."
+        },
+        {
+          "word": "Bottleneck",
+          "means": "The slowest step. It decides how fast the whole thing feels."
+        },
+        {
+          "word": "Cache",
+          "means": "A store of earlier answers, ready to use again."
+        }
+      ]
+    }
+  ],
+  "check": [
+    {
+      "question": "The app server takes less than 0.1 s and the model takes 3.6 s. What should you improve first?",
+      "options": [
+        {
+          "text": "The app server",
+          "why": "Even if it took no time at all, people would still wait 3.6 s for the model."
+        },
+        {
+          "text": "The model step",
+          "correct": true,
+          "why": "Yes. It is the bottleneck, so this is where you can save the most time."
+        },
+        {
+          "text": "Both equally",
+          "why": "Improving the app server would save less than 0.1 s. Start where the time is."
+        }
+      ]
+    },
+    {
+      "question": "You add a cache and nothing gets faster. What should you check first?",
+      "options": [
+        {
+          "text": "Whether questions really pass through the cache",
+          "correct": true,
+          "why": "Yes. A cache that no question reaches costs money and does nothing. You will meet this in the next problem."
+        },
+        {
+          "text": "Whether the cache is big enough",
+          "why": "Size matters later. First make sure the cache is being used at all."
+        },
+        {
+          "text": "Whether to add a second cache",
+          "why": "If the first one does nothing, a second one will not help. Find out why first."
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "Measure each step before you change anything.",
+    "Improve the slowest step; improving a fast one changes nothing.",
+    "A cache or a smaller model can make answers arrive sooner."
+  ],
+  "problem": "why-is-my-ai-feature-slow"
+}

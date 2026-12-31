@@ -120,6 +120,20 @@ const cases: Case[] = [
       "content/lessons/how-a-question-travels.json → blocks[4].steps: the right order is also alphabetical",
   },
   {
+    name: "a lesson comparison that mixes models without a router",
+    file: "lessons/what-each-answer-costs.json",
+    mutate: (j) => set(j, ["blocks", 1, "options", 2, "parts"], []),
+    expected:
+      'content/lessons/what-each-answer-costs.json → blocks[1]: "Easy to small, hard to large": use model "mix" together with a router',
+  },
+  {
+    name: "a lesson comparison without a problem",
+    file: "lessons/what-each-answer-costs.json",
+    mutate: (j) => set(j, ["problem"], undefined),
+    expected:
+      "content/lessons/what-each-answer-costs.json → blocks[1]: a compare block needs the lesson to name its problem",
+  },
+  {
     name: "a negative component cost",
     file: "components.json",
     mutate: (j) => set(j, ["components", 1, "monthlyCost"], -5),

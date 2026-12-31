@@ -1,0 +1,814 @@
+{
+  "$schema": "../schema/problem.schema.json",
+  "id": "the-bot-that-invents-answers",
+  "title": "The bot that invents answers",
+  "level": "L1",
+  "type": "Fix",
+  "minutes": 20,
+  "order": 2,
+  "summary": "A college help bot gives wrong dates with full confidence. Make it answer from the real documents.",
+  "learn": [
+    "Explain why a model invents answers it does not know",
+    "Give the model your own documents to answer from",
+    "See why a bigger model does not fix this problem"
+  ],
+  "scenario": "Greenfield College added a help bot to its website. About 2,000 students a day ask it about exam dates, fees and hostel rules. It answers in about a second, but last week it told students the fee deadline was the 30th. The real date was the 15th, and it is in the college handbook. The bot has never seen the handbook. A teammate says, “Let’s buy the bigger model.” Will that fix it?",
+  "requirements": {
+    "functional": [
+      "Answer questions about exam dates, fees and hostel rules",
+      "Answers must match the college handbook",
+      "Peak load of 3 requests a second (2,000 students a day, one question each)"
+    ],
+    "traffic": {
+      "usersPerDay": 2000,
+      "questionsPerUser": 1,
+      "monthlyRequests": 60000,
+      "peakRps": 3
+    },
+    "targets": [
+      {
+        "id": "hall",
+        "metric": "hall",
+        "label": "Hallucination risk",
+        "targetText": "Target: Low",
+        "op": "==",
+        "value": "Low",
+        "format": "text",
+        "bar": {
+          "kind": "levels",
+          "levels": {
+            "Low": 0.2,
+            "High": 0.92
+          },
+          "marker": 0.4
+        }
+      },
+      {
+        "id": "avg",
+        "metric": "avg",
+        "label": "Average response",
+        "targetText": "Target: 2 s or less",
+        "op": "<=",
+        "value": 2000,
+        "format": "seconds",
+        "bar": {
+          "kind": "linear",
+          "max": 4000
+        }
+      },
+      {
+        "id": "cost",
+        "metric": "cost",
+        "label": "Monthly cost",
+        "targetText": "Target: ₹12,000 or less",
+        "op": "<=",
+        "value": 12000,
+        "format": "inr",
+        "bar": {
+          "kind": "linear",
+          "max": 20000
+        }
+      },
+      {
+        "id": "err",
+        "metric": "err",
+        "label": "Errors",
+        "targetText": "Target: under 1%",
+        "op": "<",
+        "value": 0.01,
+        "format": "percent",
+        "bar": {
+          "kind": "linear",
+          "max": 0.125,
+          "offset": 0.02,
+          "marker": 0.1
+        }
+      }
+    ]
+  },
+  "constraints": [
+    "The monthly bill must stay under ₹12,000",
+    "The handbook changes every term, so the bot must follow the latest version"
+  ],
+  "engineerThinks": [
+    "Where would the model have learned this fact?",
+    "Which document holds the right answer?",
+    "Does a bigger model know our handbook?",
+    "What does the fix add to the cost and the waiting time?"
+  ],
+  "canvas": {
+    "start": {
+      "nodes": [
+        {
+          "id": "c",
+          "kind": "client",
+          "x": 10,
+          "y": 230
+        },
+        {
+          "id": "a",
+          "kind": "app",
+          "x": 200,
+          "y": 230
+        },
+        {
+          "id": "l1",
+          "kind": "llm",
+          "tier": "small",
+          "x": 790,
+          "y": 230
+        }
+      ],
+      "edges": [
+        ["c", "a"],
+        ["a", "l1"]
+      ]
+    },
+    "subtitles": {
+      "client": "2,000 a day",
+      "app": "Python",
+      "vector": "College handbook"
+    },
+    "intro": {
+      "title": "Fast, cheap and wrong",
+      "text": "The bot replies in about a second, but it invents dates and fees. Press Run simulation to see which target it misses."
+    },
+    "resetMessage": "This is the bot as it runs today. Press Run simulation to see which target it misses."
+  },
+  "palette": [
+    {
+      "kind": "vector",
+      "slot": [390, 380]
+    },
+    {
+      "kind": "llm",
+      "tier": "large",
+      "slot": [790, 80]
+    },
+    {
+      "kind": "llm",
+      "tier": "small",
+      "slot": [790, 380]
+    },
+    {
+      "kind": "cache",
+      "slot": [390, 80]
+    },
+    {
+      "kind": "router",
+      "slot": [580, 350]
+    },
+    {
+      "kind": "guard",
+      "slot": [200, 80]
+    },
+    {
+      "kind": "mon",
+      "slot": [580, 430]
+    }
+  ],
+  "simulation": {
+    "stressTests": [
+      {
+        "id": "spike",
+        "label": "Results-day rush ×5",
+        "description": "Results day: traffic jumps from 3 to 15 requests a second.",
+        "trafficMultiplier": 5,
+        "surviveWhen": {
+          "kind": "metric",
+          "metric": "err",
+          "op": "<",
+          "value": 0.01,
+          "scenario": "spike"
+        },
+        "survived": [
+          {
+            "text": "One app server copes with 15 requests a second; errors stayed at {errPct}%"
+          }
+        ],
+        "failed": [
+          {
+            "text": "The app server was overloaded and {errPctRounded}% of requests failed"
+          }
+        ]
+      },
+      {
+        "id": "inject",
+        "label": "Prompt-injection attack",
+        "description": "3 in 10 messages try to trick the bot into announcing a fake holiday.",
+        "maliciousShare": 0.3,
+        "surviveWhen": {
+          "kind": "flag",
+          "flag": "guard"
+        },
+        "survived": [
+          {
+            "text": "The guardrail blocked every malicious message"
+          }
+        ],
+        "failed": [
+          {
+            "text": "Malicious messages reached the model with nothing to stop them"
+          }
+        ]
+      }
+    ],
+    "log": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "rag"
+        },
+        "tone": "ok",
+        "text": "The app looked up the matching handbook page for every question (+150 ms)"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "rag",
+          "is": false
+        },
+        "tone": "no",
+        "text": "The model answered from memory: it has never seen the college handbook"
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "large"
+        },
+        "tone": "no",
+        "text": "Every question went to the large model, about 3.6 s each"
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "small"
+        },
+        "tone": "ok",
+        "text": "The small model answered every question, about 1.1 s each"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "routerActive"
+        },
+        "tone": "ok",
+        "text": "Model router sent {smallSharePct}% of questions to the small model"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "cache"
+        },
+        "tone": "ok",
+        "text": "Semantic cache answered {cacheHitPct}% of questions without calling the model"
+      },
+      {
+        "if": {
+          "kind": "metric",
+          "metric": "rho",
+          "op": "<=",
+          "value": 0.85
+        },
+        "tone": "ok",
+        "text": "App server at {loadPct}% of capacity"
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "guard"
+        },
+        "tone": "ok",
+        "text": "Guardrail checked every message (+80 ms)"
+      }
+    ]
+  },
+  "pass": {
+    "targetsWeight": 40,
+    "rubricWeight": 0.6,
+    "passScore": 70
+  },
+  "rubric": [
+    {
+      "id": "requirements-fit",
+      "label": "Requirements fit",
+      "max": 25,
+      "rules": [
+        {
+          "kind": "targetsShare",
+          "points": 25
+        }
+      ]
+    },
+    {
+      "id": "grounding",
+      "label": "Answers from real documents",
+      "max": 25,
+      "rules": [
+        {
+          "kind": "when",
+          "if": {
+            "kind": "flag",
+            "flag": "rag"
+          },
+          "points": 15
+        },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "model",
+                "is": "small"
+              },
+              {
+                "kind": "flag",
+                "flag": "routerActive"
+              }
+            ]
+          },
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "label": "Cost efficiency",
+      "max": 15,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": {
+                "kind": "metric",
+                "metric": "cost",
+                "op": "<=",
+                "value": 9000
+              },
+              "points": 15
+            },
+            {
+              "if": {
+                "kind": "metric",
+                "metric": "cost",
+                "op": "<=",
+                "value": 12000
+              },
+              "points": 10
+            }
+          ],
+          "else": 3
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture soundness",
+      "max": 15,
+      "rules": [
+        {
+          "kind": "fixed",
+          "points": 10
+        },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "flag",
+            "flag": "mon"
+          },
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "reliability",
+      "label": "Safety and reliability",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "when",
+          "if": {
+            "kind": "flag",
+            "flag": "guard"
+          },
+          "points": 6
+        },
+        {
+          "kind": "when",
+          "if": {
+            "kind": "scenario",
+            "scenario": "spike"
+          },
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "justification",
+      "label": "Justification",
+      "max": 10,
+      "rules": [
+        {
+          "kind": "bands",
+          "bands": [
+            {
+              "if": {
+                "kind": "notes",
+                "minLength": 60
+              },
+              "points": 10
+            },
+            {
+              "if": {
+                "kind": "notes",
+                "minLength": 1
+              },
+              "points": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "max": 3,
+    "fallback": "cause",
+    "items": [
+      {
+        "id": "cause",
+        "title": "Why does it invent answers?",
+        "text": "The model learned from public text. It has never read the college handbook, so it writes something that sounds right. Give it the right page to read.",
+        "when": {
+          "kind": "target",
+          "target": "hall",
+          "met": false
+        }
+      },
+      {
+        "id": "vector",
+        "title": "Where do documents go?",
+        "text": "A vector DB stores the handbook and finds the passages that match a question. Add it and connect it to the app server.",
+        "when": {
+          "kind": "flag",
+          "flag": "rag",
+          "is": false
+        }
+      },
+      {
+        "id": "size",
+        "title": "Do you need the bigger model?",
+        "text": "A large model has not read the handbook either. It is slower and costs about eight times as much for each answer. Keep the small one.",
+        "when": {
+          "kind": "model",
+          "is": "large"
+        }
+      }
+    ]
+  },
+  "reference": {
+    "rows": [
+      {
+        "label": "App server",
+        "yours": true
+      },
+      {
+        "label": "Vector DB with the handbook, connected to the app server",
+        "yours": {
+          "kind": "flag",
+          "flag": "rag"
+        }
+      },
+      {
+        "label": "Small model, or a router with both sizes",
+        "yours": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "model",
+              "is": "small"
+            },
+            {
+              "kind": "flag",
+              "flag": "routerActive"
+            }
+          ]
+        }
+      },
+      {
+        "label": "Guardrail",
+        "reference": "Good to have",
+        "yours": {
+          "kind": "flag",
+          "flag": "guard"
+        }
+      }
+    ],
+    "note": "The missing document was the problem, not the size of the model. Looking up documents before answering is called retrieval-augmented generation, or RAG.",
+    "designs": [
+      {
+        "id": "start",
+        "label": "Starting design (no documents)",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 1.2,
+              "cost": 3300,
+              "hall": "High",
+              "errPct": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "id": "bigger",
+        "label": "A bigger model, still no documents",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "large",
+              "x": 790,
+              "y": 230
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 3.7,
+              "cost": 16500,
+              "hall": "High"
+            }
+          }
+        ]
+      },
+      {
+        "id": "grounded",
+        "label": "Small model with the handbook",
+        "design": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "x": 10,
+              "y": 230
+            },
+            {
+              "id": "a",
+              "kind": "app",
+              "x": 200,
+              "y": 230
+            },
+            {
+              "id": "l1",
+              "kind": "llm",
+              "tier": "small",
+              "x": 790,
+              "y": 230
+            },
+            {
+              "id": "v",
+              "kind": "vector",
+              "x": 390,
+              "y": 400
+            }
+          ],
+          "edges": [
+            ["c", "a"],
+            ["a", "l1"],
+            ["a", "v"]
+          ]
+        },
+        "cases": [
+          {
+            "scenario": "normal",
+            "expect": {
+              "avgSeconds": 1.3,
+              "cost": 7660,
+              "hall": "Low",
+              "errPct": 0.2
+            }
+          },
+          {
+            "scenario": "normal",
+            "notes": "The model was guessing because it had never seen our documents. The vector DB gives it the right page for each question.",
+            "expect": {
+              "score": 93
+            }
+          },
+          {
+            "scenario": "spike",
+            "expect": {
+              "errBelowPct": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "debrief": {
+    "passHeadline": "Passed: the bot answers from the handbook",
+    "failHeadline": "Not yet: the bot is still guessing or over budget",
+    "works": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "rag"
+        },
+        "text": "The vector DB gives the model the right handbook page, so it no longer has to guess."
+      },
+      {
+        "if": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "model",
+              "is": "small"
+            },
+            {
+              "kind": "flag",
+              "flag": "rag"
+            }
+          ]
+        },
+        "text": "You kept the small model: fast and cheap, and good enough once it can read the right page."
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "guard"
+        },
+        "text": "The guardrail stops people from tricking the bot into saying something false."
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "mon"
+        },
+        "text": "Monitoring will help you spot wrong answers after launch."
+      }
+    ],
+    "worksFallback": "The bot answers every question.",
+    "gaps": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "rag",
+          "is": false
+        },
+        "text": "The model still answers from memory. It has never seen the handbook, so it will keep inventing dates."
+      },
+      {
+        "if": {
+          "kind": "model",
+          "is": "large"
+        },
+        "text": "The large model is slow and costly here, and it does not know the handbook either."
+      },
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "guard",
+          "is": false
+        },
+        "text": "Nothing checks incoming messages, so someone could trick the bot. A guardrail would help."
+      },
+      {
+        "if": {
+          "kind": "not",
+          "of": {
+            "kind": "notes",
+            "minLength": 60
+          }
+        },
+        "text": "Your notes are short. Say why the bot was wrong and why your change fixes it."
+      }
+    ],
+    "senior": [
+      {
+        "text": "Show students where an answer came from, such as the handbook page. They can check it, and you find mistakes sooner."
+      },
+      {
+        "text": "Update the stored documents whenever the handbook changes; old documents give old answers."
+      }
+    ],
+    "followUp": [
+      {
+        "if": {
+          "kind": "flag",
+          "flag": "rag"
+        },
+        "text": "The handbook does not cover a student’s question. What should the bot do?",
+        "answer": "It should say it does not know and point to the college office. Tell the model in the prompt to answer only from the pages it is given, and test it with questions the handbook cannot answer."
+      },
+      {
+        "text": "Why would a bigger model still get the fee date wrong?",
+        "answer": "It has never read the college handbook. A bigger model writes better and reasons better, but it cannot know a private document unless you give it that document."
+      }
+    ]
+  },
+  "variants": [],
+  "guidedRun": {
+    "steps": [
+      {
+        "do": "say",
+        "title": "First, measure",
+        "text": "Run the bot as it is today and see which target it misses.",
+        "waitMs": 3000
+      },
+      {
+        "do": "run",
+        "scenario": "normal",
+        "waitMs": 3200
+      },
+      {
+        "do": "say",
+        "title": "It is guessing",
+        "text": "Speed and cost are fine. The risk of invented answers is high, because the model has never seen the handbook.",
+        "waitMs": 3600
+      },
+      {
+        "do": "say",
+        "title": "Give it the handbook",
+        "text": "A vector DB stores the handbook and finds the page that matches each question.",
+        "waitMs": 3000
+      },
+      {
+        "do": "add",
+        "kind": "vector",
+        "at": [390, 400],
+        "as": "v",
+        "waitMs": 500
+      },
+      {
+        "do": "connect",
+        "from": "a",
+        "to": "v",
+        "waitMs": 300
+      },
+      {
+        "do": "run",
+        "scenario": "normal",
+        "waitMs": 3200
+      },
+      {
+        "do": "say",
+        "title": "Every target is met",
+        "text": "It costs a little more and takes a moment longer, but now it answers from the real document.",
+        "waitMs": 3600
+      },
+      {
+        "do": "submit",
+        "notes": "The model was guessing because it had never seen our documents. The vector DB gives it the right page for each question."
+      }
+    ]
+  }
+}

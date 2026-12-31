@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "when-everyone-arrives-at-once",
+  "level": "L1",
+  "order": 5,
+  "title": "When everyone arrives at once",
+  "minutes": 5,
+  "summary": "Watch a design that works on a quiet day fail on a busy one, then fix it.",
+  "learn": [
+    "Explain why a design can work in testing and fail at launch",
+    "Compare the traffic that arrives with what a server can handle",
+    "Say what a load balancer does"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "paragraphs": [
+        "A shop with one cashier is fine on a Monday morning. On a festival day the same cashier faces a crowd, and people leave without buying.",
+        "A server has a limit too. In this lab, one app server handles about 25 requests a second. Below that, all is well. Above it, some requests are turned away."
+      ]
+    },
+    {
+      "type": "compare",
+      "title": "Turn up the traffic",
+      "intro": "This app has one app server. Raise the traffic and watch how many requests fail.",
+      "metric": "err",
+      "label": "Requests that fail",
+      "traffic": {
+        "monthlyRequests": 100000,
+        "peakRps": 5
+      },
+      "base": {
+        "label": "Quiet day: 5 a second",
+        "model": "small",
+        "text": "The server is mostly idle. This is what the team saw in testing."
+      },
+      "options": [
+        {
+          "label": "Busy evening: 20 a second",
+          "model": "small",
+          "peakRps": 20,
+          "text": "Still fine, but close to the limit of 25."
+        },
+        {
+          "label": "Launch day: 60 a second",
+          "model": "small",
+          "peakRps": 60,
+          "text": "More than half fail. The server can handle only 25 of the 60, and the rest get an error."
+        },
+        {
+          "label": "Launch day with a load balancer",
+          "model": "small",
+          "parts": ["lb"],
+          "peakRps": 60,
+          "text": "Fixed. Several copies of the app server now share the same 60 requests."
+        }
+      ],
+      "after": "Nothing in the code changed between the quiet day and launch day. Only the number of people did."
+    },
+    {
+      "type": "text",
+      "title": "Open more counters",
+      "paragraphs": [
+        "A load balancer stands in front of the app servers and gives each request to one that is free. When it gets busy, it starts more copies; when it is quiet, it removes them.",
+        "It costs money every month, so add one when your busiest moment is more than one server can handle."
+      ]
+    },
+    {
+      "type": "words",
+      "title": "Three words to know",
+      "words": [
+        {
+          "word": "Requests a second",
+          "means": "How many questions arrive each second. Plan for the busiest second, not the average one."
+        },
+        {
+          "word": "Capacity",
+          "means": "The most a part can handle before it starts turning requests away."
+        },
+        {
+          "word": "Load balancer",
+          "means": "Shares requests across several copies of a server."
+        }
+      ]
+    }
+  ],
+  "check": [
+    {
+      "question": "One server handles 25 requests a second, and 50 arrive. What happens?",
+      "options": [
+        {
+          "text": "Everyone waits a little longer",
+          "why": "A short queue would do that. At twice the limit, the server cannot catch up."
+        },
+        {
+          "text": "About half the requests fail",
+          "correct": true,
+          "why": "Yes. It can serve 25 of the 50, so about half are turned away."
+        },
+        {
+          "text": "The model starts to invent answers",
+          "why": "That is a different problem. These requests never reach the model."
+        }
+      ]
+    },
+    {
+      "question": "An app gets 3 requests a second, even at its busiest. Does it need a load balancer?",
+      "options": [
+        {
+          "text": "Yes, every app needs one",
+          "why": "One server handles this easily, so it would be a monthly cost with no benefit."
+        },
+        {
+          "text": "No, one server is enough for now",
+          "correct": true,
+          "why": "Yes. Three is far below 25. Watch the traffic, and add one when it grows."
+        },
+        {
+          "text": "Only if the model is large",
+          "why": "The size of the model does not change how many requests the app server can take."
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "Plan for your busiest second, not an average day.",
+    "Above its capacity, a server turns requests away.",
+    "A load balancer shares the work across several servers."
+  ],
+  "problem": "it-broke-on-launch-day"
+}

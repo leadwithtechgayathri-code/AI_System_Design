@@ -8,6 +8,8 @@ const PAGES = [
   PROBLEM,
   "/problems/why-is-my-ai-feature-slow",
   "/lessons/how-a-question-travels",
+  "/lessons/where-the-time-goes",
+  "/lessons/why-ai-makes-things-up",
 ];
 
 for (const scheme of ["light", "dark"] as const) {
